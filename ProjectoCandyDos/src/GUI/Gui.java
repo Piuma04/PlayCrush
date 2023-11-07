@@ -93,7 +93,7 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
         checkBox.addItemListener( (ItemEvent ev) -> {
                 setTheme(ev.getStateChange() == ItemEvent.SELECTED);
                 if (myGame.isLoaded()) {
-                    myGame.reloadLevel();
+                    myGame.reloadLevelWithoutGraphicalUpdate();
                     myGame.resetScore();
                 }
         });
@@ -176,13 +176,13 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
     public void openGame() {
         openPanel(gamePanel);
         myGame.startBackgroundMusic();
-        myGame.pause(false);
+        myGame.setPaused(false);
        }
 
     public void openMenu() {
         openPanel(menuPanel);
         myGame.stopBackgroundMusic();
-        myGame.pause(true);
+        myGame.setPaused(true);
     }
 
     private void resetScore() {

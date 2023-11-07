@@ -10,7 +10,7 @@ public class Timer implements PausableObserver{
     private Gui myGui;
     private Game myGame;
     private long seconds, minutes;
-    private boolean stopped;
+    volatile private boolean stopped;
     private Runnable myTask;
     private Thread myThread;
 
@@ -43,17 +43,17 @@ public class Timer implements PausableObserver{
     public void startTimer(long time) {
         minutes = time / 60;
         seconds = time % 60;
-        update(false);
+        setPaused(false);
     }
 
-   
+    @Override
+    public void setPaused(boolean stopped) {
+        this.stopped = stopped;
+        if (!stopped && !myThread.isAlive()) {
+            myThread = new Thread(myTask);
+            myThread.start();
+        }
+    }
 
-	@Override
-	public void update(boolean isPaused) {
-		stopped = isPaused;
-		if(!stopped && !myThread.isAlive()){ 
-			myThread = new Thread(myTask); myThread.start(); 
-		}
-		
-	}
+    public String toString() { return "Paused: " + stopped + " "+ minutes + ":" + seconds;  }
 }

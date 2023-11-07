@@ -41,18 +41,17 @@ public class Game implements GameOverOnly {
     public void stopBackgroundMusic() { backgroundMusic.stop();}
 
     public void loadLevel(int level) {
-    	resetPausableObservers();
-    	myGui.reset();
+        resetPausableObservers();
+        myGui.reset();
         myBoard = new Board(myGui);
         myLevel = LevelGenerator.generateLevel("level" + String.valueOf(level) + ".txt", myBoard, this, myGui);
         myGui.updateLives(lives);
         myTimer.startTimer(myLevel.getTimeLimit());
-       
     }
 
-	public void reloadLevel() {
+	public void reloadLevelWithoutGraphicalUpdate() {
         loadLevel(myLevel.getCurrentLevel());
-        myTimer.update(true);
+        setPaused(true);
     }
 
     public void swap(int direction) {
@@ -67,7 +66,7 @@ public class Game implements GameOverOnly {
     public void timerEnded() { if (!animationNextLevel && !myLevel.lost()) { lost(); } }
 
     public void update(List<Equivalent> destroyed) {
-    	
+
         myLevel.update(destroyed);
         score.update(destroyed);
     }
@@ -81,7 +80,7 @@ public class Game implements GameOverOnly {
     }
 
     private void _win() {
-    	myTimer.update(true);
+        setPaused(true);
         if (myLevel.isLastLevel()) {
             myGui.showMessage("Felicitaciones! Ha ganado el juego");
             score.setNewScores();
@@ -103,7 +102,7 @@ public class Game implements GameOverOnly {
 
     private void _lost() {
         lives--;
-        myTimer.update(true);
+        setPaused(true);
         myGui.updateLives(lives);
         if (lives == 0) {
             finalLost();
@@ -121,35 +120,30 @@ public class Game implements GameOverOnly {
     public void finalLost() {
         backgroundMusic.stop();
         lostSound.play();
-        pause(true);
+        setPaused(true);
         myGui.showMessage("Perdio el juego");
         score.setNewScores();
         myGui.close();
     }
 
-
     @Override public void addPausableObserver(PausableObserver toAdd) { pausableObservers.add(toAdd); }
     @Override public void removePausableObserver(PausableObserver poToRemove) { pausableObservers.remove(poToRemove); }
-    public void pause(boolean isPaused) {
-        myTimer.update(isPaused);
+    public void setPaused(boolean isPaused) {
+        myTimer.setPaused(isPaused);
         for (PausableObserver e : pausableObservers)
-            e.update(isPaused);
-        System.out.println(pausableObservers.size());
+            e.setPaused(isPaused);
     }
     private void resetPausableObservers() {
         for (PausableObserver e : pausableObservers)
-            e.update(true);
+            e.setPaused(true);
         pausableObservers = new ArrayList<>();
     }
 
     public boolean isAnimating() { return animationNextLevel; }
-
 
     public static int getLabelSize() { return label_size; }
     public static void setLabelSize(int size) { label_size = size; }
 
     public boolean isLoaded() { return myLevel != null; }
     public void resetScore() { score.resetScore(); }
-    
-    
 }
