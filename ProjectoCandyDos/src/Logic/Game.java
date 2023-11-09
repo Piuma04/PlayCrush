@@ -32,7 +32,7 @@ public class Game implements GameOverOnly {
     public Game() {
         myGui = new Gui(this);
         myTimer = new Timer(this, myGui);
-        score = new Score(myGui);
+        score = new Score();
         lives = 3;
         pausableObservers = new ArrayList<>();
     }
@@ -68,24 +68,27 @@ public class Game implements GameOverOnly {
     public void update(List<Equivalent> destroyed) {
 
         myLevel.update(destroyed);
-        score.update(destroyed);
+        final int currentScore = score.update(destroyed);
+        myGui.executeAfterAnimation(() -> { myGui.updateScore(currentScore); });
     }
 
     public void win() {
-        animationNextLevel = true;
-        myGui.executeAfterAnimation(() -> {
-            if (myLevel.isLastLevel())
-                _finalWin();
-            else
-                _win();
-            animationNextLevel = false;
-        });
+        if (!isAnimating()) {
+            startAnimation();
+            myGui.executeAfterAnimation(() -> {
+                if (myLevel.isLastLevel())
+                    _finalWin();
+                else
+                    _win();
+                endAnimation();
+            });
+        }
     }
 
     private void _finalWin() {
         setPaused(true);
         myGui.showMessage("Felicitaciones! Ha ganado el juego");
-        score.setNewScores();
+        score.save(myGui.requestPlayerName());
         myGui.close();
     }
 
@@ -95,15 +98,17 @@ public class Game implements GameOverOnly {
         loadLevel(myLevel.getCurrentLevel()+1);
     }
 
-    public void lost() {
-        animationNextLevel = true;
-        myGui.executeAfterAnimation(() -> {
-            if (lives == 1)
-                _finalLost();
-            else
-                _lost();
-            animationNextLevel = false;
-        });
+    synchronized public void lost() {
+        if (!isAnimating()) {
+            startAnimation();
+            myGui.executeAfterAnimation(() -> {
+                if (lives == 1)
+                    _finalLost();
+                else
+                    _lost();
+                endAnimation();
+            });
+        }
     }
 
     private void _lost() {
@@ -118,12 +123,14 @@ public class Game implements GameOverOnly {
     }
 
     @Override
-    public void finalLost() {
-        animationNextLevel = true;
-        myGui.executeAfterAnimation(() -> {
-            _finalLost();
-            animationNextLevel = false;
-        });
+    synchronized public void finalLost() {
+        if (!isAnimating()) {
+            startAnimation();
+            myGui.executeAfterAnimation(() -> {
+                _finalLost();
+                endAnimation();
+            });
+        }
     }
 
     public void _finalLost() {
@@ -131,7 +138,7 @@ public class Game implements GameOverOnly {
         backgroundMusic.stop();
         lostSound.play();
         myGui.showMessage("Perdio el juego");
-        score.setNewScores();
+        score.save(myGui.requestPlayerName());
         myGui.close();
     }
 
@@ -148,6 +155,8 @@ public class Game implements GameOverOnly {
         pausableObservers = new ArrayList<>();
     }
 
+    public void startAnimation() { animationNextLevel = true; }
+    public void endAnimation() { animationNextLevel = false; }
     public boolean isAnimating() { return animationNextLevel; }
 
     public static int getLabelSize() { return label_size; }

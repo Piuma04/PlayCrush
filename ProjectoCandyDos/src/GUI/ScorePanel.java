@@ -13,10 +13,13 @@ import javax.swing.JPanel;
 import javax.swing.border.Border;
 
 import Logic.LevelGenerator;
+import Logic.Score;
 import VisualPlayers.Resources;
 
 @SuppressWarnings("serial")
 public class ScorePanel extends JPanel {
+
+    private static final int MAX_USER_SCORES = Score.MAX_USERS;
 
     protected JPanel scoreBox;
     protected JLabel[] usernames;
@@ -33,8 +36,8 @@ public class ScorePanel extends JPanel {
         int padding = 30;
         Border borderPadding = BorderFactory.createEmptyBorder(padding, padding, padding, padding);
 
-        usernames = new JLabel[5];
-        scores = new JLabel[5];
+        usernames = new JLabel[MAX_USER_SCORES];
+        scores = new JLabel[MAX_USER_SCORES];
 
         scoreBox = new JPanel();
         scoreBox.setLayout(new BoxLayout(scoreBox, BoxLayout.Y_AXIS));        
@@ -45,7 +48,7 @@ public class ScorePanel extends JPanel {
         
         add(scoreBox, BorderLayout.EAST);
 
-        JPanel[] users_scores_panel = new JPanel[5];
+        JPanel[] users_scores_panel = new JPanel[MAX_USER_SCORES];
 
         JPanel currentUserScore = null;
         JLabel currentUsername = null;
@@ -88,7 +91,7 @@ public class ScorePanel extends JPanel {
     public void updateScore() {
         List<String> maxScores = getMaxScores();
         String[] playerAndScore = null;
-        for (int i = 0; i < scores.length; i++) {
+        for (int i = 0; i < MAX_USER_SCORES && i < maxScores.size(); i++) {
             try {
                 playerAndScore = maxScores.get(i).split(",");
                 if (Integer.valueOf(playerAndScore[1]) != -1) {

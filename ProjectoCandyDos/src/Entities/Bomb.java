@@ -30,6 +30,7 @@ public class Bomb extends Entity implements PausableObserver {
         seconds = sec;
         stopped = false;
         myTimer = new JLabel();
+        final String EXPLODE = "explosion.gif";
 
         myTask = () -> {
             while (seconds >= 0 && !stopped) {
@@ -39,14 +40,18 @@ public class Bomb extends Entity implements PausableObserver {
                 if (!stopped)
                     seconds--;
             }
-            if (!stopped)
+            if (!stopped) {
+                myTimer.setText("");
+                gEntity.setSkipQueue(true);
+                playGif(EXPLODE);
                 game.finalLost();
+            }
         };
         myThread = new Thread(myTask);
     }
 
     public void destroy() {
-        myTimer.setText("");
+        myTimer.setText("F");
         stopped = true;
         game.removePausableObserver(this);
         playGif(explosionGif);
