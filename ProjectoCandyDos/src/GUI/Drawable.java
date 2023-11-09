@@ -1,15 +1,12 @@
 package GUI;
 
-import java.awt.BorderLayout;
-import java.awt.Color;
+import java.awt.Component;
 import java.awt.FlowLayout;
-import java.awt.Font;
 import java.awt.Graphics;
 
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JComponent;
-import javax.swing.JLabel;
 
 import Interfaces.LogicEntity;
 import Logic.Game;
@@ -17,14 +14,13 @@ import Logic.Game;
 @SuppressWarnings("serial")
 public class Drawable extends JComponent implements GraphicalEntity {
 
-    private static volatile Icon EMPTY_ICON = new ImageIcon();
+    private static Icon EMPTY_ICON = new ImageIcon();
 
     protected GuiAnimable agui;
     protected LogicEntity myLogicEntity;
     protected Icon myIcon;
     protected int sizeIcon;
-    protected JLabel myJlabel;
-    
+
     protected boolean bSkipQueue;
 
     public Drawable(GuiAnimable GUIAnimable, LogicEntity logicBlock, int sizeImg) {
@@ -33,24 +29,12 @@ public class Drawable extends JComponent implements GraphicalEntity {
         myLogicEntity = logicBlock;
         sizeIcon = sizeImg;
         bSkipQueue = false;
-        
+
         final int pos[] = getVisualLocation();
         setLocation(pos[0], pos[1]);
         setSize(sizeIcon, sizeIcon);
-        setLayout(new FlowLayout());
 
         myIcon = EMPTY_ICON;
-        
-        
-        myJlabel = new JLabel();
-        
-        myJlabel.setForeground(Color.WHITE);
-        myJlabel.setSize(sizeImg, sizeImg);
-        myJlabel.setFont( new Font(Font.SANS_SERIF, Font.BOLD, 30));
-        add(myJlabel,BorderLayout.SOUTH);
-       
-        
-        
         notifyChangeState();
     }
 
@@ -68,7 +52,13 @@ public class Drawable extends JComponent implements GraphicalEntity {
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
         myIcon.paintIcon(this, g, 0, 0);
-        
+    }
+
+    @Override public void addComponent(Component component, Object constraints)
+    {
+        setLayout(new FlowLayout());
+        component.setSize(sizeIcon, sizeIcon);
+        add(component, constraints);
     }
 
     public int[] getVisualLocation() {
@@ -76,12 +66,6 @@ public class Drawable extends JComponent implements GraphicalEntity {
         final int x = myLogicEntity.getColumn() * boardLabelSize + (boardLabelSize - sizeIcon) / 2;
         final int y = myLogicEntity.getRow() * boardLabelSize + (boardLabelSize - sizeIcon) / 2;
         return new int[]{x, y};
-    }
-    public void setText(String textToSet) {
-    	
-    	myJlabel.setText(textToSet);
-
-    	
     }
 
     public void delete() { agui.deleteDrawable(this); }

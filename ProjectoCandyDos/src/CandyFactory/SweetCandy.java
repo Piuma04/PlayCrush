@@ -13,7 +13,7 @@ public class SweetCandy extends BaseFactory {
      * @param probabilityMegastripped integer between 0 and 100 representing probability of creation.
      */
     public SweetCandy(int probabilityMegastripped) {
-        p = probabilityMegastripped <= 0 ? 0 : probabilityMegastripped / 100; 
+        p = probabilityMegastripped <= 0 ? 0.0 : (double)probabilityMegastripped / 100.0; 
     }
 
     @Override

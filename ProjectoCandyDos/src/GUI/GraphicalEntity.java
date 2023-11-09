@@ -1,9 +1,14 @@
 package GUI;
 
+import java.awt.Component;
+
 public interface GraphicalEntity {
 
     public void notifyChangeState();
     public void notifyChangePosition();
     public void setSkipQueue(boolean skipQueue);
-    public void setText(String textToSet);
+    /**
+     * {@link java.awt.Container#add}
+     */
+    public void addComponent(Component component, Object constraints);
 }
