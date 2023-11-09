@@ -175,13 +175,11 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
 
     public void openGame() {
         openPanel(gamePanel);
-        myGame.startBackgroundMusic();
         myGame.setPaused(false);
        }
 
     public void openMenu() {
         openPanel(menuPanel);
-        myGame.stopBackgroundMusic();
         myGame.setPaused(true);
     }
 

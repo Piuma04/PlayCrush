@@ -49,7 +49,7 @@ public class Game implements GameOverOnly {
         myTimer.startTimer(myLevel.getTimeLimit());
     }
 
-	public void reloadLevelWithoutGraphicalUpdate() {
+    public void reloadLevelWithoutGraphicalUpdate() {
         loadLevel(myLevel.getCurrentLevel());
         setPaused(true);
     }
@@ -115,11 +115,10 @@ public class Game implements GameOverOnly {
         setPaused(true);
         lives--;
         myGui.updateLives(lives);
-        backgroundMusic.stop();
         lostSound.play();
         myGui.showMessage("Perdio una vida, reintente!");
         loadLevel(myLevel.getCurrentLevel());
-        backgroundMusic.start();
+        setPaused(false);
     }
 
     @Override
@@ -135,7 +134,6 @@ public class Game implements GameOverOnly {
 
     public void _finalLost() {
         setPaused(true);
-        backgroundMusic.stop();
         lostSound.play();
         myGui.showMessage("Perdio el juego");
         score.save(myGui.requestPlayerName());
@@ -148,6 +146,11 @@ public class Game implements GameOverOnly {
         myTimer.setPaused(isPaused);
         for (PausableObserver e : pausableObservers)
             e.setPaused(isPaused);
+
+        if (isPaused)
+            stopBackgroundMusic();
+        else
+            startBackgroundMusic();
     }
     private void resetPausableObservers() {
         for (PausableObserver e : pausableObservers)
