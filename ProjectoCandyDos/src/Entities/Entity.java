@@ -42,7 +42,7 @@ public abstract class Entity extends VisualEntityDummy implements Equivalent, Sw
     @Override public boolean isEqual(Jelly j)           { return false; }
     @Override public boolean isEqual(MegaStripped m)    { return false; }
     @Override public boolean isEqual(Bomb b)            { return false; }
-    @Override public int getScore() { return 0; }
+    @Override public int getScore() { return colour.getValue(); }
 
     @Override public boolean isSwappable(Swappable e)   { return false; }
     @Override public boolean canReceive(Candy c)        { return false; }

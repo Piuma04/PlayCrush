@@ -74,53 +74,62 @@ public class Game implements GameOverOnly {
     public void win() {
         animationNextLevel = true;
         myGui.executeAfterAnimation(() -> {
-            _win();
+            if (myLevel.isLastLevel())
+                _finalWin();
+            else
+                _win();
             animationNextLevel = false;
         });
     }
 
+    private void _finalWin() {
+        setPaused(true);
+        myGui.showMessage("Felicitaciones! Ha ganado el juego");
+        score.setNewScores();
+        myGui.close();
+    }
+
     private void _win() {
         setPaused(true);
-        if (myLevel.isLastLevel()) {
-            myGui.showMessage("Felicitaciones! Ha ganado el juego");
-            score.setNewScores();
-            myGui.close();
-        }
-        else {
-            myGui.showMessage("Siguiente nivel?");
-            loadLevel(myLevel.getCurrentLevel()+1);
-        }
+        myGui.showMessage("Siguiente nivel?");
+        loadLevel(myLevel.getCurrentLevel()+1);
     }
 
     public void lost() {
         animationNextLevel = true;
         myGui.executeAfterAnimation(() -> {
-            _lost();
+            if (lives == 1)
+                _finalLost();
+            else
+                _lost();
             animationNextLevel = false;
         });
     }
 
     private void _lost() {
-        lives--;
         setPaused(true);
+        lives--;
         myGui.updateLives(lives);
-        if (lives == 0) {
-            finalLost();
-        }
-        else {
-            backgroundMusic.stop();
-            lostSound.play();
-            myGui.showMessage("Perdio una vida, reintente!");
-            loadLevel(myLevel.getCurrentLevel());
-        }
+        backgroundMusic.stop();
+        lostSound.play();
+        myGui.showMessage("Perdio una vida, reintente!");
+        loadLevel(myLevel.getCurrentLevel());
         backgroundMusic.start();
     }
 
     @Override
     public void finalLost() {
+        animationNextLevel = true;
+        myGui.executeAfterAnimation(() -> {
+            _finalLost();
+            animationNextLevel = false;
+        });
+    }
+
+    public void _finalLost() {
+        setPaused(true);
         backgroundMusic.stop();
         lostSound.play();
-        setPaused(true);
         myGui.showMessage("Perdio el juego");
         score.setNewScores();
         myGui.close();

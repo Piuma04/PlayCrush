@@ -24,8 +24,6 @@ public class Glazed extends Entity {
         toDestroy.add(b.getBlock(row, column));
         return toDestroy;
     }
-
-    @Override public int getScore(){ return 25; }
     
     public String toString() { return super.setStringColor("M"); }
 }

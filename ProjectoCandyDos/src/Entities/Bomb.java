@@ -36,7 +36,8 @@ public class Bomb extends Entity implements PausableObserver {
                 myTimer.setText(String.valueOf(seconds));
                 try { Thread.sleep(1000); }
                 catch (InterruptedException e) { System.out.println(e.getMessage()); }
-                seconds--;
+                if (!stopped)
+                    seconds--;
             }
             if (!stopped)
                 game.finalLost();
@@ -81,8 +82,6 @@ public class Bomb extends Entity implements PausableObserver {
         toReturn.add(b.getBlock(row, column));
         return toReturn;
     }
-
-    @Override public int getScore() { return 150; }
 
     public String toString() { return super.setStringColor("Q"); }
 }
