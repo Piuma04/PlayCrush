@@ -8,6 +8,7 @@ import CandyFactory.CandyFactory;
 import CandyFactory.SweetCandy;
 
 import java.util.LinkedList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 
@@ -180,33 +181,22 @@ public class Board {
     }
 
     private List<Equivalent> swapEntities(int newRow, int newColumn) {
-        Set<Block> combinations = new HashSet<Block>();
-        List<Entity> powerCandys = new LinkedList<Entity>();
-        List<Equivalent> destroyed = new LinkedList<Equivalent>();
-        Block b1 = matrix[newRow][newColumn];
-        Block b2 = matrix[playerRow][playerColumn];
-        if (canSwap(b1, b2)) {
-            entityMove.playNew();
-            b1.swapEntity(b2);
-            combinations.add(b1);
-            combinations.add(b2);
-            combinations = combinationLogic.checkCombinations(combinations, powerCandys);
-            combinations.addAll(b2.getEntity().getSpecialDestroy(b1.getEntity(), this));
+    	Block firstBlock = matrix[newRow][newColumn];
+        Block secondBlock = matrix[playerRow][playerColumn];
+
+        if (canSwap(firstBlock, secondBlock)) {
+            playEntityMove();
+            swapBlocks(firstBlock, secondBlock);
+
+            Set<Block> combinations = findCombinations(firstBlock, secondBlock);
             if (!combinations.isEmpty()) {
-                do // While there are remaining combinations, destroy them,fill the board, and
-                   // check again
-                {
-                    destroyed.addAll(destroyEntities(combinations));
-                    for (Entity entity : powerCandys)
-                        associateEntity(entity.getRow(), entity.getColumn(), entity);
-                    powerCandys.clear();
-                    Map<Integer, List<Block>> emptyBlocks = fillBoard();
-                    combinations = combinationLogic.checkRemainingCombinations(emptyBlocks, powerCandys);
-                }
-                while (!combinations.isEmpty());
-            }  else b1.swapEntity(b2);
+                return destroyAndRefill(combinations);
+            } else {
+                swapBlocks(firstBlock, secondBlock);
+            }
         }
-        return destroyed;
+
+        return new LinkedList<>();
     }
 
     private List<Equivalent> destroyEntities(Set<Block> toDestroy) {
@@ -226,6 +216,44 @@ public class Board {
         }
 
         return destroyed;
+    }
+    
+    private void playEntityMove() {
+        entityMove.playNew();
+    }
+
+    private void swapBlocks(Block firstBlock, Block secondBlock) {
+        firstBlock.swapEntity(secondBlock);
+    }
+
+    private Set<Block> findCombinations(Block firstBlock, Block secondBlock) {
+        Set<Block> combinations = new HashSet<>(Arrays.asList(firstBlock, secondBlock));
+        combinations = combinationLogic.checkCombinations(combinations, new LinkedList<>());
+        combinations.addAll(secondBlock.getEntity().getSpecialDestroy(firstBlock.getEntity(), this));
+
+        return combinations;
+    }
+
+    private List<Equivalent> destroyAndRefill(Set<Block> combinations) {
+        List<Equivalent> destroyed = new LinkedList<>();
+        List<Entity> powerCandys = new LinkedList<>();
+
+        do {
+            destroyed.addAll(destroyEntities(combinations));
+            associatePowerCandys(powerCandys);
+            powerCandys.clear();
+
+            Map<Integer, List<Block>> emptyBlocks = fillBoard();
+            combinations = combinationLogic.checkRemainingCombinations(emptyBlocks, powerCandys);
+        } while (!combinations.isEmpty());
+
+        return destroyed;
+    }
+
+    private void associatePowerCandys(List<Entity> powerCandys) {
+        for (Entity entity : powerCandys) {
+            associateEntity(entity.getRow(), entity.getColumn(), entity);
+        }
     }
 
     private Map<Integer, List<Block>> fillBoard() {
