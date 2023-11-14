@@ -180,19 +180,20 @@ public class Board {
     	Block firstBlock = matrix[newRow][newColumn];
         Block secondBlock = matrix[playerRow][playerColumn];
 
+        List<Equivalent> out = null;
         if (canSwap(firstBlock, secondBlock)) {
             SoundManager.entityMove();
             swapBlocks(firstBlock, secondBlock);
 
             Set<Block> combinations = findCombinations(firstBlock, secondBlock);
             if (!combinations.isEmpty()) {
-                return destroyAndRefill(combinations);
+                out = destroyAndRefill(combinations);
             } else {
                 swapBlocks(firstBlock, secondBlock);
             }
         }
 
-        return new LinkedList<>();
+        return out != null ? out : new LinkedList<Equivalent>();
     }
 
     private List<Equivalent> destroyEntities(Set<Block> toDestroy) {
@@ -227,25 +228,22 @@ public class Board {
     }
 
     private List<Equivalent> destroyAndRefill(Set<Block> combinations) {
-        List<Equivalent> destroyed = new LinkedList<>();
-        List<Entity> powerCandys = new LinkedList<>();
+        List<Equivalent> destroyed = new LinkedList<Equivalent>();
+        List<Entity> powerCandys = new LinkedList<Entity>();
+        Map<Integer, List<Block>> emptyBlocks;
 
         do {
             destroyed.addAll(destroyEntities(combinations));
-            associatePowerCandys(powerCandys);
+
+            for (Entity entity : powerCandys)
+                associateEntity(entity.getRow(), entity.getColumn(), entity);
             powerCandys.clear();
 
-            Map<Integer, List<Block>> emptyBlocks = fillBoard();
+            emptyBlocks = fillBoard();
             combinations = combinationLogic.checkRemainingCombinations(emptyBlocks, powerCandys);
         } while (!combinations.isEmpty());
 
         return destroyed;
-    }
-
-    private void associatePowerCandys(List<Entity> powerCandys) {
-        for (Entity entity : powerCandys) {
-            associateEntity(entity.getRow(), entity.getColumn(), entity);
-        }
     }
 
     private Map<Integer, List<Block>> fillBoard() {
