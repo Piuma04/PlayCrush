@@ -166,5 +166,7 @@ public class Game implements GameOverOnly {
     public static void setLabelSize(int size) { label_size = size; }
 
     public boolean isLoaded() { return myLevel != null; }
+    public static final int getAmountLevels() { return Level.getAmountLevels(); }
+
     public void resetScore() { score.resetScore(); }
 }

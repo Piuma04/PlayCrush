@@ -15,7 +15,7 @@ public class Level implements EventListener{
     private Gui myGui;
     private Game myGame;
     
-    private static final int lastLevel = 5;
+    private static final int LAST_LEVEL = 5;
 
     public Level(List<Goal> l, int remainingMoves, int timeLimit, int cR, Gui myGui, Game myGame) {
         goals = l;
@@ -61,7 +61,7 @@ public class Level implements EventListener{
     public int getMoves()        { return remainingMoves; }
     public long getTimeLimit()   { return timeLimit; }
     public boolean lost()        { return !hasMove(); }
-    public boolean isLastLevel() { return currentLevel == lastLevel; }
+    public boolean isLastLevel() { return currentLevel == LAST_LEVEL; }
     public int getCurrentLevel() { return currentLevel; }
 
     private List<Integer> getRemainingObjectives() {
@@ -77,4 +77,6 @@ public class Level implements EventListener{
             l.add(g.typeOfEntity());
         return l;
     }
+
+    public static final int getAmountLevels() { return LAST_LEVEL; }
 }

@@ -40,13 +40,23 @@ public class ScorePanel extends JPanel {
         scores = new JLabel[MAX_USER_SCORES];
 
         scoreBox = new JPanel();
+        /*{
+              @Override
+              protected void paintComponent(Graphics g)
+              {
+                  g.setColor( getBackground() );
+                  g.fillRect(0, 0, getWidth(), getHeight());
+                  super.paintComponent(g);
+              }
+          }*/
+        scoreBox.setBackground(new Color(100,100,100,150));
         scoreBox.setLayout(new BoxLayout(scoreBox, BoxLayout.Y_AXIS));        
         scoreBox.setBorder(borderPadding);
         
         JLabel scoreTitle = new JLabel("MAXIMUM SCORES");
         scoreBox.add(scoreTitle);
         
-        add(scoreBox, BorderLayout.EAST);
+        add(scoreBox, BorderLayout.WEST);
 
         JPanel[] users_scores_panel = new JPanel[MAX_USER_SCORES];
 

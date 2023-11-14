@@ -1,9 +1,15 @@
 package GUI;
 
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.GridBagLayout;
+import java.awt.GridBagConstraints;
+import java.awt.Insets;
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
-import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ItemEvent;
 import java.awt.event.KeyAdapter;
@@ -15,6 +21,8 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JCheckBox;
+import javax.swing.BoxLayout;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JOptionPane;
 
@@ -29,6 +37,10 @@ import Animations.CentralAnimator;
 public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
 
     private static final String gameName = "PlayCrush";
+    private static final String menuFont = "Helvetica";
+
+    protected static final String[] resources = { "bg_gamedata.png" };
+    protected ImageIcon menuBackground;
 
     protected Game myGame;
 
@@ -59,12 +71,21 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
 
         myGame = game;
 
+
         gamePanel = new GamePanel(getContentPane().getSize());
-        menuPanel = new JPanel();
+        menuPanel = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                menuBackground.paintIcon(this, g, 0, 0);
+            }
+        };
+        
         scorePanel = new ScorePanel();
 
         menuPanel.setPreferredSize(getContentPane().getSize());
         scorePanel.setPreferredSize(getContentPane().getSize());
+        updateResources();
 
         animator = new CentralAnimator(this);
         pendingAnimations = 0;
@@ -81,64 +102,89 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
     }
 
     protected void initializeMenuPanel() {
-        menuPanel.setLayout(new BorderLayout());
-        menuPanel.setFocusable(true);
-        
-        JLabel menu = new JLabel("ESTE ES EL MENU");
+        JLabel menu = new JLabel("MAIN MENU");
+        menu.setFont(new Font(menuFont, Font.PLAIN, 60));
         menu.setHorizontalAlignment(JLabel.CENTER);
-        menuPanel.add(menu, BorderLayout.NORTH);
-        JCheckBox checkBox = new JCheckBox("MENU ANTIGUO", false);
-        checkBox.setHorizontalAlignment(JCheckBox.CENTER);
-        
-        checkBox.addItemListener( (ItemEvent ev) -> {
+
+        JCheckBox changeThemeCheckBox = new JCheckBox("MENU ANTIGUO", false);
+        changeThemeCheckBox.setHorizontalAlignment(JCheckBox.CENTER);
+        changeThemeCheckBox.addItemListener( (ItemEvent ev) -> {
                 setTheme(ev.getStateChange() == ItemEvent.SELECTED);
                 if (myGame.isLoaded()) {
                     myGame.reloadLevelWithoutGraphicalUpdate();
                     myGame.resetScore();
                 }
         });
-        
-        menuPanel.add(checkBox, BorderLayout.CENTER);
 
-        JButton startGame = new JButton("Continue Game");
-        startGame.setPreferredSize(new Dimension(30, 20));
-        startGame.setHorizontalAlignment(JButton.CENTER);
-        startGame.addActionListener( (ActionEvent ev) -> { if (myGame.isLoaded()) openGame(); });
-        menuPanel.add(startGame, BorderLayout.SOUTH);
+
+        JCheckBox muteCheckBox = new JCheckBox("Mute", false);
+        muteCheckBox.addItemListener( (ItemEvent ev) -> {
+            if (ev.getStateChange() == ItemEvent.SELECTED) {
+                System.out.println("MUTE");
+            }
+        });
+
+        JButton continueButton = new JButton("Continue Game");
+        continueButton.setHorizontalAlignment(JButton.CENTER);
+        continueButton.addActionListener( (ActionEvent ev) -> { if (myGame.isLoaded()) openGame(); });
         
-        JButton maxScores = new JButton("Consultar maximas puntuaciones");
-        maxScores.addActionListener((ActionEvent ev) -> {
+        JButton checkMaxScoresButton = new JButton("SCORES");
+        checkMaxScoresButton.addActionListener((ActionEvent ev) -> {
             Component toOpen = getGlassPane() == scorePanel ? emptyGlassPanel : scorePanel;
             openOverlayPanel(toOpen);
             //showMaxScores();
         });
-        menuPanel.add(maxScores, BorderLayout.EAST);
 
-        JPanel levels = new JPanel(new GridLayout(0, 1));
-        JButton level_1 = new JButton("Level 1");
-        JButton level_2 = new JButton("Level 2");
-        JButton level_3 = new JButton("Level 3");
-        JButton level_4 = new JButton("Level 4");
-        JButton level_5 = new JButton("Level 5");
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(20, 20, 20, 20); // Optional: Add some padding
 
-        level_1.addActionListener( (ActionEvent ev) -> { myGame.loadLevel(1); openGame(); resetScore(); });
-        level_2.addActionListener( (ActionEvent ev) -> { myGame.loadLevel(2); openGame(); resetScore(); });
-        level_3.addActionListener( (ActionEvent ev) -> { myGame.loadLevel(3); openGame(); resetScore(); });
-        level_4.addActionListener( (ActionEvent ev) -> { myGame.loadLevel(4); openGame(); resetScore(); });
-        level_5.addActionListener( (ActionEvent ev) -> { myGame.loadLevel(5); openGame(); resetScore(); });
+        JPanel levels = new JPanel(new GridBagLayout());
+        for (int i = 1; i <= Game.getAmountLevels(); i++) {
+            JButton level = new JButton("Level " + i);
+            final int idx_level = i;
+            level.addActionListener( (ActionEvent ev) -> { myGame.loadLevel(idx_level); openGame(); resetScore(); });
 
-        levels.add(level_1);
-        levels.add(level_2);
-        levels.add(level_3);
-        levels.add(level_4);
-        levels.add(level_5);
-        
+            gbc.gridx = i - 1;
+            gbc.gridy = i - 1;
+            levels.add(level, gbc);
+        }
+
+        gbc.gridx = Game.getAmountLevels()-1;
+        gbc.gridy = 0;
         JButton level_6 = new JButton("Level 6");
         level_6.addActionListener( (ActionEvent ev) -> { myGame.loadLevel(6); openGame(); });
-        levels.add(level_6);
-        
-        
-        menuPanel.add(levels, BorderLayout.WEST);
+        levels.add(level_6, gbc);
+
+        menuPanel.setLayout(new BorderLayout());
+        menuPanel.setFocusable(true);
+
+        JPanel checkBoxesPanel = new JPanel();
+        checkBoxesPanel.setLayout(new BoxLayout(checkBoxesPanel, BoxLayout.Y_AXIS));
+
+        checkBoxesPanel.add(muteCheckBox);
+        checkBoxesPanel.add(changeThemeCheckBox);
+
+        JPanel topPanel = new JPanel(new BorderLayout());
+        JPanel centerPanel = new JPanel(new BorderLayout());
+        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+
+        topPanel.add(checkMaxScoresButton, BorderLayout.WEST);
+        topPanel.add(menu, BorderLayout.CENTER);
+        topPanel.add(checkBoxesPanel, BorderLayout.EAST);
+
+        centerPanel.add(levels, BorderLayout.CENTER);
+
+        bottomPanel.add(continueButton);
+
+        checkBoxesPanel.setOpaque(false);
+        levels.setOpaque(false);
+        topPanel.setOpaque(false);
+        centerPanel.setOpaque(false);
+        bottomPanel.setOpaque(false);
+        // Add panels to the frame
+        menuPanel.add(topPanel, BorderLayout.NORTH);
+        menuPanel.add(centerPanel, BorderLayout.CENTER);
+        menuPanel.add(bottomPanel, BorderLayout.SOUTH);
     }
 
     protected void initializeGamePanel() {
@@ -231,6 +277,14 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
     synchronized public void setTheme(boolean old) {
         Resources.setTheme(old ? 1 : 0);
         gamePanel.updateResources();
+        updateResources();
+        menuPanel.repaint();
+    }
+
+    public void updateResources() {
+        Dimension s = menuPanel.getPreferredSize();
+        menuBackground = new ImageIcon(Resources.getImagesFolderPath() + resources[0]);
+        menuBackground.setImage(menuBackground.getImage().getScaledInstance(s.width, s.height, 0));
     }
 
     public void close() { this.dispatchEvent(new WindowEvent(this, WindowEvent.WINDOW_CLOSING)); }
