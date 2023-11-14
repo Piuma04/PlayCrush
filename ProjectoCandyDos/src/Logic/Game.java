@@ -4,16 +4,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 import GUI.Gui;
+import GUI.SoundManager;
 import Interfaces.Equivalent;
 import Interfaces.GameOverOnly;
 import Interfaces.PausableObserver;
-import VisualPlayers.SoundPlayer;
 
 public class Game implements GameOverOnly {
 
     private static int label_size = 80;
-    private static final SoundPlayer backgroundMusic = new SoundPlayer("ps/introMusic.wav");
-    private static final SoundPlayer lostSound = new SoundPlayer("ps/ps2error.wav");
 
     public static final int UP = 15000;
     public static final int DOWN = 15001;
@@ -36,9 +34,6 @@ public class Game implements GameOverOnly {
         lives = 3;
         pausableObservers = new ArrayList<>();
     }
-
-    public void startBackgroundMusic() { backgroundMusic.loop(); }
-    public void stopBackgroundMusic() { backgroundMusic.stop();}
 
     public void loadLevel(int level) {
         resetPausableObservers();
@@ -115,7 +110,7 @@ public class Game implements GameOverOnly {
         setPaused(true);
         lives--;
         myGui.updateLives(lives);
-        lostSound.play();
+        SoundManager.gameOver();
         myGui.showMessage("Perdio una vida, reintente!");
         loadLevel(myLevel.getCurrentLevel());
         setPaused(false);
@@ -134,7 +129,7 @@ public class Game implements GameOverOnly {
 
     public void _finalLost() {
         setPaused(true);
-        lostSound.play();
+        SoundManager.gameOver();
         myGui.showMessage("Perdio el juego");
         score.save(myGui.requestPlayerName());
         myGui.close();
@@ -146,11 +141,6 @@ public class Game implements GameOverOnly {
         myTimer.setPaused(isPaused);
         for (PausableObserver e : pausableObservers)
             e.setPaused(isPaused);
-
-        if (isPaused)
-            stopBackgroundMusic();
-        else
-            startBackgroundMusic();
     }
     private void resetPausableObservers() {
         for (PausableObserver e : pausableObservers)

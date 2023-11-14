@@ -12,7 +12,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 
 import GUI.Gui;
-
+import GUI.SoundManager;
 import Combinations.CombinationLogic;
 
 import Entities.Empty;
@@ -20,14 +20,10 @@ import Entities.Entity;
 import Enums.Colour;
 import Interfaces.Equivalent;
 import Interfaces.VisualEntity;
-import VisualPlayers.SoundPlayer;
 
 public class Board {
     private static final int ROWS = 6;
     private static final int COLUMNS = 6;
-    private static final SoundPlayer explosion = new SoundPlayer("ps/move2.wav"); // new SoundPlayer("nam.wav");
-    private static final SoundPlayer blockMove = new SoundPlayer("ps/move100.wav");
-    private static final SoundPlayer entityMove = new SoundPlayer("ps/click.wav");
     
     private static final CandyFactory candyFactory = new SweetCandy(2);
     private static final Entity dummy = candyFactory.createCandy(0, 0, Colour.NONE);
@@ -153,7 +149,7 @@ public class Board {
 
 
     private void movePlayerPosition(int newRow, int newColumn) {
-        blockMove.playNew();
+        SoundManager.blockMove();
         matrix[playerRow][playerColumn].defocus();
         matrix[newRow][newColumn].focus();
         playerRow = newRow;
@@ -186,7 +182,7 @@ public class Board {
         Block b1 = matrix[newRow][newColumn];
         Block b2 = matrix[playerRow][playerColumn];
         if (canSwap(b1, b2)) {
-            entityMove.playNew();
+            SoundManager.entityMove();
             b1.swapEntity(b2);
             combinations.add(b1);
             combinations.add(b2);
@@ -212,7 +208,7 @@ public class Board {
     private List<Equivalent> destroyEntities(Set<Block> toDestroy) {
         List<Equivalent> destroyed = new LinkedList<Equivalent>();
 
-        if (!toDestroy.isEmpty()) { myGui.playSound(explosion); }
+        if (!toDestroy.isEmpty()) { myGui.playExplosionSound(); }
         while (!toDestroy.isEmpty()) {
             Block next = toDestroy.iterator().next();
             toDestroy.addAll(next.getEntity().getDestroyables(this));

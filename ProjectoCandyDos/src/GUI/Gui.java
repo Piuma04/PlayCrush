@@ -11,16 +11,19 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
-import java.awt.event.ItemEvent;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.awt.event.WindowEvent;
+
 import java.util.List;
 
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JCheckBox;
+import javax.swing.border.Border;
+import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
@@ -28,7 +31,6 @@ import javax.swing.JOptionPane;
 
 import Logic.Game;
 import VisualPlayers.Resources;
-import VisualPlayers.SoundPlayer;
 import Interfaces.VisualEntity;
 import Animations.CentralAnimator;
 
@@ -39,8 +41,14 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
     private static final String gameName = "PlayCrush";
     private static final String menuFont = "Helvetica";
 
-    protected static final String[] resources = { "bg_gamedata.png" };
+    protected static final String[] resources = { "bg_gamedata.png", "life.gif", "Sound.png", "Mute.png", "vacio.png" };
     protected ImageIcon menuBackground;
+
+    protected JLabel levelLabels[];
+    protected JLabel muteLabel;
+    protected JLabel menuTypeLabel;
+
+    protected boolean bMuted;
 
     protected Game myGame;
 
@@ -70,7 +78,7 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
         emptyGlassPanel = getGlassPane();
 
         myGame = game;
-
+        SoundManager.loopBackgroundMusic();
 
         gamePanel = new GamePanel(getContentPane().getSize());
         menuPanel = new JPanel() {
@@ -80,22 +88,25 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
                 menuBackground.paintIcon(this, g, 0, 0);
             }
         };
-        
+
         scorePanel = new ScorePanel();
 
         menuPanel.setPreferredSize(getContentPane().getSize());
         scorePanel.setPreferredSize(getContentPane().getSize());
-        updateResources();
 
         animator = new CentralAnimator(this);
         pendingAnimations = 0;
         stopInterchanges = false;
 
-        openPanel(menuPanel);
-        //openPanel(gamePanel);
-
         initializeMenuPanel();
         initializeGamePanel();
+
+        updateResources();
+        bMuted = true;
+        toggleMuteState();
+
+        openPanel(menuPanel);
+        //openPanel(gamePanel);
 
         setVisible(true);
 
@@ -106,23 +117,68 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
         menu.setFont(new Font(menuFont, Font.PLAIN, 60));
         menu.setHorizontalAlignment(JLabel.CENTER);
 
-        JCheckBox changeThemeCheckBox = new JCheckBox("MENU ANTIGUO", false);
-        changeThemeCheckBox.setHorizontalAlignment(JCheckBox.CENTER);
-        changeThemeCheckBox.addItemListener( (ItemEvent ev) -> {
-                setTheme(ev.getStateChange() == ItemEvent.SELECTED);
-                if (myGame.isLoaded()) {
-                    myGame.reloadLevelWithoutGraphicalUpdate();
-                    myGame.resetScore();
-                }
-        });
+        final Color MOUSE_HOVER_COLOR = new Color(210, 210, 210);
 
+        int padding = 10;
+        final Border borderPadding = BorderFactory.createEmptyBorder(padding, padding, padding, padding);
 
-        JCheckBox muteCheckBox = new JCheckBox("Mute", false);
-        muteCheckBox.addItemListener( (ItemEvent ev) -> {
-            if (ev.getStateChange() == ItemEvent.SELECTED) {
-                System.out.println("MUTE");
-            }
-        });
+        menuTypeLabel = new JLabel();
+        menuTypeLabel.setBorder(borderPadding);
+        menuTypeLabel.setBackground(MOUSE_HOVER_COLOR);
+        menuTypeLabel.setOpaque(false);
+        menuTypeLabel.addMouseListener(new MouseAdapter() {
+                            @Override
+                            public void mouseClicked(MouseEvent e) {
+                                menuTypeLabel.setOpaque(false);
+                                // change state
+                                nextTheme();
+                                if (myGame.isLoaded()) {
+                                    myGame.reloadLevelWithoutGraphicalUpdate();
+                                    myGame.resetScore();
+                                }
+                                menuTypeLabel.repaint();
+                            }
+
+                            @Override
+                            public void mouseEntered(MouseEvent e) {
+                                menuTypeLabel.setOpaque(true);
+                                menuTypeLabel.repaint();
+                            }
+
+                            @Override
+                            public void mouseExited(MouseEvent e) {
+                                menuTypeLabel.setOpaque(false);
+                                menuTypeLabel.repaint();
+                            }
+                        });
+
+        muteLabel = new JLabel();
+        muteLabel.setBorder(borderPadding);
+
+        muteLabel.setBackground(MOUSE_HOVER_COLOR);
+        muteLabel.setOpaque(false);
+        muteLabel.addMouseListener(new MouseAdapter() {
+                            @Override
+                            public void mouseClicked(MouseEvent e) {
+                                muteLabel.setOpaque(false);
+                                // MUTE
+                                toggleMuteState();
+
+                                muteLabel.repaint();
+                            }
+
+                            @Override
+                            public void mouseEntered(MouseEvent e) {
+                                muteLabel.setOpaque(true);
+                                muteLabel.repaint();
+                            }
+
+                            @Override
+                            public void mouseExited(MouseEvent e) {
+                                muteLabel.setOpaque(false);
+                                muteLabel.repaint();
+                            }
+                        });
 
         JButton continueButton = new JButton("Continue Game");
         continueButton.setHorizontalAlignment(JButton.CENTER);
@@ -138,11 +194,35 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(20, 20, 20, 20); // Optional: Add some padding
 
+        levelLabels = new JLabel[Game.getAmountLevels()];
         JPanel levels = new JPanel(new GridBagLayout());
         for (int i = 1; i <= Game.getAmountLevels(); i++) {
-            JButton level = new JButton("Level " + i);
             final int idx_level = i;
-            level.addActionListener( (ActionEvent ev) -> { myGame.loadLevel(idx_level); openGame(); resetScore(); });
+            JLabel level = new JLabel();
+            levelLabels[idx_level-1] = level;
+            level.setBackground(MOUSE_HOVER_COLOR);
+            level.setOpaque(false);
+
+            level.addMouseListener(new MouseAdapter() {
+                                @Override
+                                public void mouseClicked(MouseEvent e) {
+                                    level.setOpaque(false);
+                                    myGame.loadLevel(idx_level); openGame(); resetScore();
+                                    level.repaint();
+                                }
+
+                                @Override
+                                public void mouseEntered(MouseEvent e) {
+                                    level.setOpaque(true);
+                                    level.repaint();
+                                }
+
+                                @Override
+                                public void mouseExited(MouseEvent e) {
+                                    level.setOpaque(false);
+                                    level.repaint();
+                                }
+                            });
 
             gbc.gridx = i - 1;
             gbc.gridy = i - 1;
@@ -152,7 +232,7 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
         gbc.gridx = Game.getAmountLevels()-1;
         gbc.gridy = 0;
         JButton level_6 = new JButton("Level 6");
-        level_6.addActionListener( (ActionEvent ev) -> { myGame.loadLevel(6); openGame(); });
+        level_6.addActionListener( (ActionEvent ev) -> { myGame.loadLevel(6); openGame();  resetScore(); });
         levels.add(level_6, gbc);
 
         menuPanel.setLayout(new BorderLayout());
@@ -161,8 +241,8 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
         JPanel checkBoxesPanel = new JPanel();
         checkBoxesPanel.setLayout(new BoxLayout(checkBoxesPanel, BoxLayout.Y_AXIS));
 
-        checkBoxesPanel.add(muteCheckBox);
-        checkBoxesPanel.add(changeThemeCheckBox);
+        checkBoxesPanel.add(muteLabel);
+        checkBoxesPanel.add(menuTypeLabel);
 
         JPanel topPanel = new JPanel(new BorderLayout());
         JPanel centerPanel = new JPanel(new BorderLayout());
@@ -209,6 +289,20 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
                 }
             }
         });
+    }
+
+    public void toggleMuteState() {
+
+        bMuted = !bMuted;
+        int newSize = Game.getLabelSize()/2;
+
+        SoundManager.setMute(bMuted);
+
+        String currentMutedPath = bMuted ? resources[3] : resources[2]; 
+        ImageIcon temp = new ImageIcon(Resources.getMenuImagesFolderPath() + currentMutedPath);
+        temp.setImage(temp.getImage().getScaledInstance(newSize, newSize, 0));
+
+        muteLabel.setIcon(temp);
     }
 
     public void openPanel(JPanel panel) { setContentPane(panel); panel.requestFocus(true); }
@@ -270,21 +364,40 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
 
     @Override public void animateMovement(Drawable c) { animator.animateChangePosition(c); }
     @Override public void animateChangeState(Drawable c) { animator.animateChangeState(c); }
-    @Override public void playSound(SoundPlayer sound) { animator.playSound(sound); }
+    public void playExplosionSound() { animator.playExplosionSound(); }
 
     public int getPendingAnimations() { return pendingAnimations; }
 
-    synchronized public void setTheme(boolean old) {
-        Resources.setTheme(old ? 1 : 0);
+    synchronized public void setTheme(int theme) {
+        Resources.setTheme(theme);
         gamePanel.updateResources();
         updateResources();
         menuPanel.repaint();
+    }
+
+    synchronized public void nextTheme() {
+        setTheme((Resources.getTheme() + 1) % Resources.getAmountThemes());
     }
 
     public void updateResources() {
         Dimension s = menuPanel.getPreferredSize();
         menuBackground = new ImageIcon(Resources.getImagesFolderPath() + resources[0]);
         menuBackground.setImage(menuBackground.getImage().getScaledInstance(s.width, s.height, 0));
+
+        int newSize = Game.getLabelSize()/2;
+
+        ImageIcon temp;
+        for (int i = 0; i < levelLabels.length; i++) {
+            temp = new ImageIcon(Resources.getImagesFolderPath() + "Levels/" + (i+1) + ".png");
+            temp.setImage(temp.getImage().getScaledInstance(newSize, newSize, 0));
+            levelLabels[i].setIcon(temp);
+        }
+
+        temp = new ImageIcon(Resources.getImagesFolderPath() + resources[1]);
+        temp.setImage(temp.getImage().getScaledInstance(newSize, newSize, 0));
+        menuTypeLabel.setIcon(temp);
+
+        SoundManager.loopBackgroundMusic();
     }
 
     public void close() { this.dispatchEvent(new WindowEvent(this, WindowEvent.WINDOW_CLOSING)); }

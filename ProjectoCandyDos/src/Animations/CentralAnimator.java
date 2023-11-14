@@ -9,7 +9,6 @@ import java.util.List;
 
 import GUI.Drawable;
 import GUI.Gui;
-import VisualPlayers.SoundPlayer;
 
 /**
  * Modela el manager de animaciones requerido para efectivizar las mismas en
@@ -53,8 +52,8 @@ public class CentralAnimator implements AnimatorDriver {
             enqueueAnimator(animator);
     }
 
-    public void playSound(SoundPlayer sound) {
-        Animator animator = new AnimatorSound(this, sound);
+    public void playExplosionSound() {
+        Animator animator = new AnimatorExplosionSound(this);
         enqueueAnimator(animator);
     }
 
