@@ -118,7 +118,7 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
 
     protected void initializeMenuPanel() {
         JLabel menu = new JLabel("MAIN MENU");
-        menu.setFont(new Font(menuFont, Font.PLAIN, 60));
+        menu.setFont(new Font(menuFont, Font.PLAIN, getPreferredSize().width/10));
         menu.setHorizontalAlignment(JLabel.CENTER);
 
         final Color MOUSE_HOVER_COLOR = new Color(210, 210, 210);
@@ -191,7 +191,7 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
         JButton checkMaxScoresButton = new JButton("SCORES");
         checkMaxScoresButton.addActionListener((ActionEvent ev) -> {
             Component toOpen = getGlassPane() == scorePanel ? emptyGlassPanel : scorePanel;
-            openOverlayPanel(toOpen);
+            openOverlayPane(toOpen);
             //showMaxScores();
         });
 
@@ -232,12 +232,6 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
             gbc.gridy = i - 1;
             levels.add(level, gbc);
         }
-
-        gbc.gridx = Game.getAmountLevels()-1;
-        gbc.gridy = 0;
-        JButton level_6 = new JButton("Level 6");
-        level_6.addActionListener( (ActionEvent ev) -> { myGame.loadLevel(6); openGame();  resetScore(); });
-        levels.add(level_6, gbc);
 
         menuPanel.setLayout(new BorderLayout());
         menuPanel.setFocusable(true);
@@ -295,6 +289,7 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
         });
     }
 
+
     public void toggleMuteState() {
 
         bMuted = !bMuted;
@@ -310,7 +305,7 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
     }
 
     public void openPanel(JPanel panel) { setContentPane(panel); panel.requestFocus(true); }
-    public void openOverlayPanel(Component component) {
+    public void openOverlayPane(Component component) {
         //getGlassPane().setVisible(false);
         setGlassPane(component);
         component.setVisible(true);
@@ -350,7 +345,9 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
     public void reset()                       { gamePanel.reset(); }
 
     public int chooseLevel() { return Integer.valueOf(JOptionPane.showInputDialog(getContentPane(), "Ingrese el nivel")); }
-    public void showMessage(String message) { JOptionPane.showMessageDialog(getContentPane(), message); }
+    public void showMessage(String message, String buttonMessage) {
+        new MessageDialog(this, message, buttonMessage);
+    }
 
     public void executeAfterAnimation(Runnable r) { animator.executeAfterAnimation(r); }
 
@@ -406,10 +403,13 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
 
     public void close() { this.dispatchEvent(new WindowEvent(this, WindowEvent.WINDOW_CLOSING)); }
 
+    public void stopBackgroundMusic() { soundManager.stopBackgroundMusic(); }
+    public void continueBackgroundMusic() { soundManager.loopBackgroundMusic(); }
     public void playGameOverSound() { soundManager.gameOver(); }
     public void playBlockMoveSound() { soundManager.blockMove(); }
     public void playEntityMoveSound() { soundManager.entityMove(); }
     public void playBombSound() { soundManager.bombExplosion(); }
+
     public SoundPlayer getExplosionSound() { return soundManager.getExplosionSound(); }
 
     public String requestPlayerName() {

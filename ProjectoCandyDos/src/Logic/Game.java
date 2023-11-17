@@ -81,14 +81,14 @@ public class Game implements GameOverOnly {
 
     private void _finalWin() {
         setPaused(true);
-        myGui.showMessage("Felicitaciones! Ha ganado el juego");
+        myGui.showMessage("Congratulations! You Won", "Exit");
         score.save(myGui.requestPlayerName());
         myGui.close();
     }
 
     private void _win() {
         setPaused(true);
-        myGui.showMessage("Siguiente nivel?");
+        myGui.showMessage("Next Level", "Continue");
         loadLevel(myLevel.getCurrentLevel()+1);
     }
 
@@ -110,7 +110,7 @@ public class Game implements GameOverOnly {
         lives--;
         myGui.updateLives(lives);
         myGui.playGameOverSound();
-        myGui.showMessage("Perdio una vida, reintente!");
+        myGui.showMessage("Level Lost", "Try again");
         loadLevel(myLevel.getCurrentLevel());
         setPaused(false);
     }
@@ -129,7 +129,7 @@ public class Game implements GameOverOnly {
     public void _finalLost() {
         setPaused(true);
         myGui.playGameOverSound();
-        myGui.showMessage("Perdio el juego");
+        myGui.showMessage("GAME OVER", "Exit");
         score.save(myGui.requestPlayerName());
         myGui.close();
     }
@@ -137,6 +137,12 @@ public class Game implements GameOverOnly {
     @Override public void addPausableObserver(PausableObserver toAdd) { pausableObservers.add(toAdd); }
     @Override public void removePausableObserver(PausableObserver poToRemove) { pausableObservers.remove(poToRemove); }
     public void setPaused(boolean isPaused) {
+        
+        if (isPaused)
+            myGui.stopBackgroundMusic();
+        else
+            myGui.continueBackgroundMusic();
+        
         myTimer.setPaused(isPaused);
         for (PausableObserver e : pausableObservers)
             e.setPaused(isPaused);
