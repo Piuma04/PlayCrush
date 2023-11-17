@@ -15,6 +15,7 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
 import java.awt.event.WindowEvent;
 
 import java.util.List;
@@ -109,6 +110,8 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
         bMuted = true;
         toggleMuteState();
 
+        levelLabels[0].setVisible(true);
+
         openPanel(menuPanel);
         //openPanel(gamePanel);
 
@@ -134,11 +137,14 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
                             @Override
                             public void mouseClicked(MouseEvent e) {
                                 menuTypeLabel.setOpaque(false);
-                                // change state
-                                nextTheme();
-                                if (myGame.isLoaded()) {
-                                    myGame.reloadLevelWithoutGraphicalUpdate();
-                                    myGame.resetScore();
+
+                                if (myGame.isLoaded() && myGame.partialGoalCompleted()) {
+                                    if (askUserMayLoseLive("You will forfeit one life.")) {
+                                        nextTheme();
+                                        myGame.reloadLevelWithoutGraphicalUpdate();
+                                    }
+                                } else {
+                                    nextTheme();
                                 }
                                 menuTypeLabel.repaint();
                             }
@@ -206,12 +212,31 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
             levelLabels[idx_level-1] = level;
             level.setBackground(MOUSE_HOVER_COLOR);
             level.setOpaque(false);
+            level.setVisible(false);
 
             level.addMouseListener(new MouseAdapter() {
                                 @Override
                                 public void mouseClicked(MouseEvent e) {
                                     level.setOpaque(false);
-                                    myGame.loadLevel(idx_level); openGame(); resetScore();
+                                    boolean bEnterLevel = true;
+
+                                    if (myGame.isLoaded() && myGame.partialGoalCompleted()) {
+                                        if(askUserMayLoseLive("You will forfeit one life.")) {
+                                            bEnterLevel = false;
+                                            openGame();
+                                            myGame.lost();
+                                        }
+                                        else {
+                                            bEnterLevel = false;
+                                        }
+                                    }
+                                    
+                                    if (bEnterLevel) {
+                                        myGame.setScore(myGame.getLastLevelScore());
+                                        myGame.loadLevel(idx_level);
+                                        openGame();
+                                    }
+
                                     level.repaint();
                                 }
 
@@ -276,14 +301,13 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
                     case KeyEvent.VK_UP:    { myGame.move(Game.UP); break; }
                     case KeyEvent.VK_DOWN:  { myGame.move(Game.DOWN); break; }
                     case KeyEvent.VK_W:     { if (!animator.isActive() && !myGame.isAnimating()) myGame.swap(Game.UP); break; }
-                    case KeyEvent.VK_S:     { if (!animator.isActive() && !myGame.isAnimating()) myGame.swap(Game.DOWN); break; }
                     case KeyEvent.VK_A:     { if (!animator.isActive() && !myGame.isAnimating()) myGame.swap(Game.LEFT); break; }
+                    case KeyEvent.VK_S:     { if (!animator.isActive() && !myGame.isAnimating()) myGame.swap(Game.DOWN); break; }
                     case KeyEvent.VK_D:     { if (!animator.isActive() && !myGame.isAnimating()) myGame.swap(Game.RIGHT); break; }
                     case KeyEvent.VK_O:     { if (!animator.isActive()) myGame.lost(); break; }
                     case KeyEvent.VK_J:     { System.out.println(gamePanel.boardPanel.getComponents().length); break; }
                     case KeyEvent.VK_ESCAPE:
                     case KeyEvent.VK_P:     {  if (!animator.isActive() && !myGame.isAnimating()) openMenu(); break; }
-                    //case KeyEvent.VK_P:     { executeAfterAnimation(() -> { openMenu(); }); break; }
                 }
             }
         });
@@ -322,10 +346,6 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
         myGame.setPaused(true);
     }
 
-    private void resetScore() {
-        myGame.resetScore();
-        updateScore(0);
-    }
 
 
     public void associateVisualEntity(VisualEntity e) {
@@ -361,6 +381,15 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
     synchronized public void notifyAnimationEnd() {
         pendingAnimations--;
         stopInterchanges = pendingAnimations > 0;
+    }
+
+    public void notifyNextLevel(int nextLevel) {
+        JLabel oldLevelLabel = levelLabels[nextLevel-2];
+        MouseListener[] listeners = oldLevelLabel.getMouseListeners();
+        for (MouseListener listener : listeners)
+            oldLevelLabel.removeMouseListener(listener);
+
+        levelLabels[nextLevel-1].setVisible(true);
     }
 
     @Override public void animateMovement(Drawable c) { animator.animateChangePosition(c); }
@@ -402,6 +431,9 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
     }
 
     public void close() { this.dispatchEvent(new WindowEvent(this, WindowEvent.WINDOW_CLOSING)); }
+    public boolean askUserMayLoseLive(String message) {
+        return JOptionPane.showConfirmDialog(null, message, "WARNING", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION;
+    }
 
     public void stopBackgroundMusic() { soundManager.stopBackgroundMusic(); }
     public void continueBackgroundMusic() { soundManager.loopBackgroundMusic(); }

@@ -25,6 +25,9 @@ public class Score {
         return score;
     }
 
+    public int get() { return score; }
+    public void set(int newScore) { score = newScore; }
+
     public void save(String playerName) {
         List<String> maxScores = LevelGenerator.readFileLines(SCORE_FILENAME);
         maxScores.add(playerName + "," + score);
@@ -45,6 +48,4 @@ public class Score {
             Files.write(Paths.get(SCORE_FILENAME), maxScores);
         } catch (IOException e)  { System.err.println("Error writing to file: " + e.getMessage()); }
     }
-
-    public void resetScore() { score = 0; }
 }

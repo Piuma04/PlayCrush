@@ -14,6 +14,7 @@ public class Level implements EventListener{
     private List<Goal> goals;
     private Gui myGui;
     private Game myGame;
+    private boolean goalStarted;
     
     private static final int LAST_LEVEL = 5;
 
@@ -24,6 +25,7 @@ public class Level implements EventListener{
         this.timeLimit = timeLimit;
         this.myGame = myGame;
         this.myGui = myGui;
+        goalStarted = false;
         myGui.showObjective(getObjectives(), getRemainingObjectives());
         myGui.setCurrentLevel("Nivel " + currentLevel);
         myGui.updateMoves(remainingMoves);
@@ -40,7 +42,13 @@ public class Level implements EventListener{
         int cont = 0;
         if (!l.isEmpty())
             remainingMoves--;
-        for (Equivalent equivalent : l) { for (Goal g : goals) { g.updateCounter(equivalent); } }
+        for (Equivalent equivalent : l) {
+            for (Goal g : goals) {
+                g.updateCounter(equivalent);
+                if (!goalStarted && g.progress() > 0)
+                    goalStarted = true;
+            }
+        }
         while (finished && cont < goals.size()) {
             finished = goals.get(cont).finished();
             cont++;
@@ -63,6 +71,7 @@ public class Level implements EventListener{
     public boolean lost()        { return !hasMove(); }
     public boolean isLastLevel() { return currentLevel == LAST_LEVEL; }
     public int getCurrentLevel() { return currentLevel; }
+    public boolean partialGoalCompleted() { return goalStarted; }
 
     private List<Integer> getRemainingObjectives() {
         List<Integer> l = new LinkedList<>();

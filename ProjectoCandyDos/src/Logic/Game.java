@@ -24,12 +24,14 @@ public class Game implements GameOverOnly {
     private int lives;
     private boolean animationNextLevel;
     private Score score;
+    private int lastLevelScore;
     private List<PausableObserver> pausableObservers;
 
     public Game() {
         myGui = new Gui(this);
         myTimer = new Timer(this, myGui);
         score = new Score();
+        lastLevelScore = 0;
         lives = 3;
         pausableObservers = new ArrayList<>();
     }
@@ -41,6 +43,8 @@ public class Game implements GameOverOnly {
         myLevel = LevelGenerator.generateLevel("level" + String.valueOf(level) + ".txt", myBoard, this, myGui);
         myGui.updateLives(lives);
         myTimer.startTimer(myLevel.getTimeLimit());
+
+        lastLevelScore = score.get();
     }
 
     public void reloadLevelWithoutGraphicalUpdate() {
@@ -60,7 +64,6 @@ public class Game implements GameOverOnly {
     public void timerEnded() { if (!animationNextLevel && !myLevel.lost()) { lost(); } }
 
     public void update(List<Equivalent> destroyed) {
-
         myLevel.update(destroyed);
         final int currentScore = score.update(destroyed);
         myGui.executeAfterAnimation(() -> { myGui.updateScore(currentScore); });
@@ -89,7 +92,9 @@ public class Game implements GameOverOnly {
     private void _win() {
         setPaused(true);
         myGui.showMessage("Next Level", "Continue");
-        loadLevel(myLevel.getCurrentLevel()+1);
+        int newLevel = myLevel.getCurrentLevel()+1;
+        loadLevel(newLevel);
+        myGui.notifyNextLevel(newLevel);
     }
 
     synchronized public void lost() {
@@ -107,10 +112,15 @@ public class Game implements GameOverOnly {
 
     private void _lost() {
         setPaused(true);
+
+        setScore(lastLevelScore);
+
         lives--;
         myGui.updateLives(lives);
+        myGui.stopBackgroundMusic();
         myGui.playGameOverSound();
         myGui.showMessage("Level Lost", "Try again");
+        myGui.continueBackgroundMusic();
         loadLevel(myLevel.getCurrentLevel());
         setPaused(false);
     }
@@ -128,6 +138,7 @@ public class Game implements GameOverOnly {
 
     public void _finalLost() {
         setPaused(true);
+        myGui.stopBackgroundMusic();
         myGui.playGameOverSound();
         myGui.showMessage("GAME OVER", "Exit");
         score.save(myGui.requestPlayerName());
@@ -137,12 +148,6 @@ public class Game implements GameOverOnly {
     @Override public void addPausableObserver(PausableObserver toAdd) { pausableObservers.add(toAdd); }
     @Override public void removePausableObserver(PausableObserver poToRemove) { pausableObservers.remove(poToRemove); }
     public void setPaused(boolean isPaused) {
-        
-        if (isPaused)
-            myGui.stopBackgroundMusic();
-        else
-            myGui.continueBackgroundMusic();
-        
         myTimer.setPaused(isPaused);
         for (PausableObserver e : pausableObservers)
             e.setPaused(isPaused);
@@ -165,5 +170,9 @@ public class Game implements GameOverOnly {
     public boolean isLoaded() { return myLevel != null; }
     public static final int getAmountLevels() { return Level.getAmountLevels(); }
 
-    public void resetScore() { score.resetScore(); }
+    public boolean partialGoalCompleted() { return myLevel.partialGoalCompleted(); }
+
+    public int getLastLevelScore() { return lastLevelScore; }
+    public void setScore(int newScore) { score.set(newScore); myGui.updateScore(score.get()); }
+    public void lastScore() { }
 }
