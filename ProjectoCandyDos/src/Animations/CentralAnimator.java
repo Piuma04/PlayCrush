@@ -9,6 +9,7 @@ import java.util.List;
 
 import GUI.Drawable;
 import GUI.Gui;
+import VisualPlayers.SoundPlayer;
 
 /**
  * Modela el manager de animaciones requerido para efectivizar las mismas en
@@ -53,8 +54,11 @@ public class CentralAnimator implements AnimatorDriver {
     }
 
     public void playExplosionSound() {
-        Animator animator = new AnimatorExplosionSound(this);
-        enqueueAnimator(animator);
+        SoundPlayer s = gui.getExplosionSound();
+        if (s != null) {
+            Animator animator = new AnimatorSound(this, s);
+            enqueueAnimator(animator);
+        }
     }
 
     private void startDrawableAnimation(Animator animator) {

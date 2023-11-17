@@ -12,7 +12,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 
 import GUI.Gui;
-import GUI.SoundManager;
 import Combinations.CombinationLogic;
 
 import Entities.Empty;
@@ -149,7 +148,7 @@ public class Board {
 
 
     private void movePlayerPosition(int newRow, int newColumn) {
-        SoundManager.blockMove();
+        myGui.playBlockMoveSound();
         matrix[playerRow][playerColumn].defocus();
         matrix[newRow][newColumn].focus();
         playerRow = newRow;
@@ -182,7 +181,7 @@ public class Board {
         Block b1 = matrix[newRow][newColumn];
         Block b2 = matrix[playerRow][playerColumn];
         if (canSwap(b1, b2)) {
-            SoundManager.entityMove();
+            myGui.playEntityMoveSound();
             b1.swapEntity(b2);
             combinations.add(b1);
             combinations.add(b2);

@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import GUI.Gui;
-import GUI.SoundManager;
 import Interfaces.Equivalent;
 import Interfaces.GameOverOnly;
 import Interfaces.PausableObserver;
@@ -110,7 +109,7 @@ public class Game implements GameOverOnly {
         setPaused(true);
         lives--;
         myGui.updateLives(lives);
-        SoundManager.gameOver();
+        myGui.playGameOverSound();
         myGui.showMessage("Perdio una vida, reintente!");
         loadLevel(myLevel.getCurrentLevel());
         setPaused(false);
@@ -129,7 +128,7 @@ public class Game implements GameOverOnly {
 
     public void _finalLost() {
         setPaused(true);
-        SoundManager.gameOver();
+        myGui.playGameOverSound();
         myGui.showMessage("Perdio el juego");
         score.save(myGui.requestPlayerName());
         myGui.close();
@@ -147,6 +146,8 @@ public class Game implements GameOverOnly {
             e.setPaused(true);
         pausableObservers = new ArrayList<>();
     }
+    @Override
+    public void playBombSound() { myGui.playBombSound(); }
 
     public void startAnimation() { animationNextLevel = true; }
     public void endAnimation() { animationNextLevel = false; }

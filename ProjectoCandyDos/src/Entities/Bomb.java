@@ -44,6 +44,7 @@ public class Bomb extends Entity implements PausableObserver {
                 myTimer.setText("");
                 gEntity.setSkipQueue(true);
                 playGif(EXPLODE);
+                game.playBombSound();
                 game.finalLost();
             }
         };

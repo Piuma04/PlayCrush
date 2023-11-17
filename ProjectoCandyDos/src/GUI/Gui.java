@@ -31,6 +31,7 @@ import javax.swing.JOptionPane;
 
 import Logic.Game;
 import VisualPlayers.Resources;
+import VisualPlayers.SoundPlayer;
 import Interfaces.VisualEntity;
 import Animations.CentralAnimator;
 
@@ -58,6 +59,8 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
     protected JPanel menuPanel;
     protected ScorePanel scorePanel;
 
+    protected SoundManager soundManager;
+
     protected CentralAnimator animator;
     protected int pendingAnimations;
     protected boolean stopInterchanges;
@@ -78,7 +81,8 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
         emptyGlassPanel = getGlassPane();
 
         myGame = game;
-        SoundManager.loopBackgroundMusic();
+        soundManager = new SoundManager();
+        soundManager.loopBackgroundMusic();
 
         gamePanel = new GamePanel(getContentPane().getSize());
         menuPanel = new JPanel() {
@@ -296,7 +300,7 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
         bMuted = !bMuted;
         int newSize = Game.getLabelSize()/2;
 
-        SoundManager.setMute(bMuted);
+        soundManager.setMute(bMuted);
 
         String currentMutedPath = bMuted ? resources[3] : resources[2]; 
         ImageIcon temp = new ImageIcon(Resources.getMenuImagesFolderPath() + currentMutedPath);
@@ -397,15 +401,20 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
         temp.setImage(temp.getImage().getScaledInstance(newSize, newSize, 0));
         menuTypeLabel.setIcon(temp);
 
-        SoundManager.loopBackgroundMusic();
+        soundManager.loopBackgroundMusic();
     }
 
     public void close() { this.dispatchEvent(new WindowEvent(this, WindowEvent.WINDOW_CLOSING)); }
 
-	public String requestPlayerName() {
-	    return "Nombre";
-		//return JOptionPane.showInputDialog(getContentPane(), "Ingrese su nombre");
-	}
+    public void playGameOverSound() { soundManager.gameOver(); }
+    public void playBlockMoveSound() { soundManager.blockMove(); }
+    public void playEntityMoveSound() { soundManager.entityMove(); }
+    public void playBombSound() { soundManager.bombExplosion(); }
+    public SoundPlayer getExplosionSound() { return soundManager.getExplosionSound(); }
+
+    public String requestPlayerName() {
+        return JOptionPane.showInputDialog(getContentPane(), "Ingrese su nombre");
+    }
 
     @Override public void deleteDrawable(Drawable drawable) { gamePanel.removeEntity(drawable); }
 }
