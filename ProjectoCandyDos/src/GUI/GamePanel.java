@@ -59,7 +59,6 @@ public class GamePanel extends JPanel {
                 gameDataBackground.paintIcon(this, g, 0, 0);
             }
         };
-        contentPanel.setBackground(Color.BLACK);
 
         contentPanel.setPreferredSize(windowSize);
         contentPanel.setSize(windowSize);
