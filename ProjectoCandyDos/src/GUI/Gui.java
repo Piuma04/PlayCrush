@@ -146,6 +146,7 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
                                             myGame.lost();
                                             nextTheme();
                                             myGame.reloadLevelWithoutGraphicalUpdate();
+                                            myGame.setPaused(false);
                                             gamePanel.repaint();
                                         }
                                     } else {

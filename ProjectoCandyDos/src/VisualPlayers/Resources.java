@@ -1,11 +1,13 @@
 package VisualPlayers;
 
+import java.awt.Color;
 import java.util.LinkedList;
 import java.util.List;
 
 public class Resources {
     private static int theme = 0;
     private static String[] themes = { "PlayCrush", "CandyCrush" };
+    private static Color[] foregroundColors = { Color.WHITE, Color.DARK_GRAY };
     private static List<Observer> observers = new LinkedList<Observer>();
 
     private Resources() {};
@@ -23,6 +25,7 @@ public class Resources {
     public static String getAudioFolderPath()  { return "src/resources/" + themes[theme] + "/music/"; }
     public static String getLevelsFolderPath() { return "src/resources/levels/"; }
     public static String getScorePath() { return "src/resources/levels/scores.txt"; }
+    public static Color getForegroundColor() { return foregroundColors[theme]; }
 
     // START SUBJECT METHODS.
     public static void registerObserver(Observer observer) { observers.add(observer); }

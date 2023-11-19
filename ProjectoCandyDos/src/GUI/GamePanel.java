@@ -43,8 +43,7 @@ public class GamePanel extends JPanel {
     private JLabel cantMoves, levelShower, watch, levelType;
 
     private JLabel score;
-    
-    protected Color stringColor;
+
     private ImageIcon boardBackground;
     private ImageIcon gameDataBackground;
 
@@ -64,8 +63,6 @@ public class GamePanel extends JPanel {
         contentPanel.setSize(windowSize);
         add(contentPanel);
         Game.setLabelSize(getPreferredSize().height / Board.getRows());
-        
-        stringColor = new Color(255, 255, 255);
 
         initializeContentPanel();
     }
@@ -183,18 +180,6 @@ public class GamePanel extends JPanel {
         }
         // END SET UP GOALS.
 
-        // START SET LABEL COLORS.
-        levelShower.setForeground(stringColor);
-        levelType.setForeground(stringColor);
-        watch.setForeground(stringColor);
-        cantMoves.setForeground(stringColor);
-        score.setForeground(stringColor);
-        for (JLabel typeCandy : typeOfCandy)
-            typeCandy.setForeground(stringColor);
-        for (JLabel amount : amountToGo)
-            amount.setForeground(stringColor);
-        // END SET LABEL COLORS.
-
         // START SET OPACITY TO SEE BACKGROUND.
         gameDataPanel.setOpaque(false);
 
@@ -272,6 +257,20 @@ public class GamePanel extends JPanel {
     public void reset() { boardPanel.removeAll(); }
 
     public void updateResources() {
+
+        // START SET LABEL COLORS.
+        final Color stringColor = Resources.getForegroundColor();
+        levelShower.setForeground(stringColor);
+        levelType.setForeground(stringColor);
+        watch.setForeground(stringColor);
+        cantMoves.setForeground(stringColor);
+        score.setForeground(stringColor);
+        for (JLabel typeCandy : typeOfCandy)
+            typeCandy.setForeground(stringColor);
+        for (JLabel amount : amountToGo)
+            amount.setForeground(stringColor);
+        // END SET LABEL COLORS.
+
         Dimension s = boardPanel.getPreferredSize();
         boardBackground = new ImageIcon(Resources.getImagesFolderPath() + resources[0]);
         boardBackground.setImage(boardBackground.getImage().getScaledInstance(s.width, s.height, 0));
