@@ -452,6 +452,7 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
     public void playBlockMoveSound() { soundManager.blockMove(); }
     public void playEntityMoveSound() { soundManager.entityMove(); }
     public void playBombSound() { soundManager.bombExplosion(); }
+    public void playWinSound() { soundManager.win(); }
 
     public SoundPlayer getExplosionSound() { return soundManager.getExplosionSound(); }
 

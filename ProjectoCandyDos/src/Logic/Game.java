@@ -87,6 +87,7 @@ public class Game implements GameOverOnly {
 
     private void _finalWin() {
         setPaused(true);
+        myGui.playWinSound();
         myGui.showMessage("Congratulations! You Won", "Exit");
         score.save(myGui.requestPlayerName());
         myGui.close();
@@ -94,6 +95,7 @@ public class Game implements GameOverOnly {
 
     private void _win() {
         setPaused(true);
+        myGui.playWinSound();
         myGui.showMessage("Next Level", "Continue");
         int newLevel = myLevel.getCurrentLevel()+1;
         loadLevel(newLevel);
