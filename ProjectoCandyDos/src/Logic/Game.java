@@ -51,6 +51,7 @@ public class Game implements GameOverOnly {
     }
 
     public void reloadLevelWithoutGraphicalUpdate() {
+        setScore(lastLevelScore);
         loadLevel(myLevel.getCurrentLevel());
         setPaused(true);
     }
