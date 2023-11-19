@@ -144,9 +144,9 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
                                         if (askUserMayLoseLive("You will forfeit one life.")) {
                                             openGame();
                                             myGame.lost();
-                                            openMenu();
                                             nextTheme();
                                             myGame.reloadLevelWithoutGraphicalUpdate();
+                                            gamePanel.repaint();
                                         }
                                     } else {
                                         if (askUserMayLoseLive("The game in progress will be reloaded.")) {
