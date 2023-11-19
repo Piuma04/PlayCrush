@@ -138,10 +138,21 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
                             public void mouseClicked(MouseEvent e) {
                                 menuTypeLabel.setOpaque(false);
 
-                                if (myGame.isLoaded() && myGame.partialGoalCompleted()) {
-                                    if (askUserMayLoseLive("You will forfeit one life.")) {
-                                        nextTheme();
-                                        myGame.reloadLevelWithoutGraphicalUpdate();
+                                if (myGame.isLoaded()) {
+
+                                    if (myGame.partialGoalCompleted()) {
+                                        if (askUserMayLoseLive("You will forfeit one life.")) {
+                                            openGame();
+                                            myGame.lost();
+                                            openMenu();
+                                            nextTheme();
+                                            myGame.reloadLevelWithoutGraphicalUpdate();
+                                        }
+                                    } else {
+                                        if (askUserMayLoseLive("The game in progress will be reloaded.")) {
+                                            nextTheme();
+                                            myGame.reloadLevelWithoutGraphicalUpdate();
+                                        }
                                     }
                                 } else {
                                     nextTheme();
