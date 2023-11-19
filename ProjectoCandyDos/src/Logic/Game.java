@@ -45,6 +45,7 @@ public class Game implements GameOverOnly {
         myTimer.startTimer(myLevel.getTimeLimit());
 
         lastLevelScore = score.get();
+        setScore(lastLevelScore);
     }
 
     public void reloadLevelWithoutGraphicalUpdate() {
@@ -64,9 +65,9 @@ public class Game implements GameOverOnly {
     public void timerEnded() { if (!animationNextLevel && !myLevel.lost()) { lost(); } }
 
     public void update(List<Equivalent> destroyed) {
-        myLevel.update(destroyed);
         final int currentScore = score.update(destroyed);
         myGui.executeAfterAnimation(() -> { myGui.updateScore(currentScore); });
+        myLevel.update(destroyed);
     }
 
     public void win() {
@@ -113,14 +114,15 @@ public class Game implements GameOverOnly {
     private void _lost() {
         setPaused(true);
 
-        setScore(lastLevelScore);
-
         lives--;
         myGui.updateLives(lives);
         myGui.stopBackgroundMusic();
         myGui.playGameOverSound();
+
         myGui.showMessage("Level Lost", "Try again");
         myGui.continueBackgroundMusic();
+
+        setScore(lastLevelScore);
         loadLevel(myLevel.getCurrentLevel());
         setPaused(false);
     }
@@ -173,6 +175,8 @@ public class Game implements GameOverOnly {
     public boolean partialGoalCompleted() { return myLevel.partialGoalCompleted(); }
 
     public int getLastLevelScore() { return lastLevelScore; }
-    public void setScore(int newScore) { score.set(newScore); myGui.updateScore(score.get()); }
-    public void lastScore() { }
+    public void setScore(int newScore) {
+        score.set(newScore);
+        myGui.updateScore(newScore);
+    }
 }
