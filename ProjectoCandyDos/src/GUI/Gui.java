@@ -140,7 +140,7 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
 
                                 if (myGame.isLoaded()) {
 
-                                    if (myGame.partialGoalCompleted()) {
+                                    if (myGame.hasSignificantLevelProgress()) {
                                         if (askUserMayLoseLive("You will forfeit one life.")) {
                                             openGame();
                                             myGame.lost();
@@ -231,7 +231,7 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
                                     level.setOpaque(false);
                                     boolean bEnterLevel = true;
 
-                                    if (myGame.isLoaded() && myGame.partialGoalCompleted()) {
+                                    if (myGame.isLoaded() && myGame.hasSignificantLevelProgress()) {
                                         if(askUserMayLoseLive("You will forfeit one life.")) {
                                             bEnterLevel = false;
                                             openGame();

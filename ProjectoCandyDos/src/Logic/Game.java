@@ -17,6 +17,8 @@ public class Game implements GameOverOnly {
     public static final int LEFT = 15002;
     public static final int RIGHT = 15003;
 
+    public final int SCORE_SIGNIFICANT_PROGRESS = 500;
+
     private Gui myGui;
     private Board myBoard;
     private Level myLevel;
@@ -172,7 +174,7 @@ public class Game implements GameOverOnly {
     public boolean isLoaded() { return myLevel != null; }
     public static final int getAmountLevels() { return Level.getAmountLevels(); }
 
-    public boolean partialGoalCompleted() { return myLevel.partialGoalCompleted(); }
+    public boolean hasSignificantLevelProgress() { return score.get() - lastLevelScore >= SCORE_SIGNIFICANT_PROGRESS; }
 
     public int getLastLevelScore() { return lastLevelScore; }
     public void setScore(int newScore) {
