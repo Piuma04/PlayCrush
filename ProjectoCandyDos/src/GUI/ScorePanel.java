@@ -2,6 +2,7 @@ package GUI;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.GridLayout;
 import java.util.List;
 import java.util.regex.PatternSyntaxException;
@@ -20,19 +21,20 @@ import VisualPlayers.Resources;
 public class ScorePanel extends JPanel {
 
     private static final int MAX_USER_SCORES = Score.MAX_USERS;
+    private static final String font = "DejaVu";
 
     protected JPanel scoreBox;
     protected JLabel[] usernames;
     protected JLabel[] scores;
 
-    protected Color stringColor;
+    protected final Color backgroundColor = new Color(100,100,100,150);
+    protected final Color stringColor = Color.WHITE;
 
     public ScorePanel() {
         super();
         setLayout(new BorderLayout());
         setOpaque(false);
 
-        stringColor = Color.GREEN;
         int padding = 30;
         Border borderPadding = BorderFactory.createEmptyBorder(padding, padding, padding, padding);
 
@@ -40,20 +42,15 @@ public class ScorePanel extends JPanel {
         scores = new JLabel[MAX_USER_SCORES];
 
         scoreBox = new JPanel();
-        /*{
-              @Override
-              protected void paintComponent(Graphics g)
-              {
-                  g.setColor( getBackground() );
-                  g.fillRect(0, 0, getWidth(), getHeight());
-                  super.paintComponent(g);
-              }
-          }*/
-        scoreBox.setBackground(new Color(100,100,100,150));
+        scoreBox.setBackground(backgroundColor);
         scoreBox.setLayout(new BoxLayout(scoreBox, BoxLayout.Y_AXIS));        
         scoreBox.setBorder(borderPadding);
-        
+
+        final Font titleFont = new Font(font, Font.PLAIN, 15);
+        final Font scoresFont = new Font(font, Font.PLAIN, 25);
+
         JLabel scoreTitle = new JLabel("MAXIMUM SCORES");
+        scoreTitle.setFont(titleFont);
         scoreBox.add(scoreTitle);
         
         add(scoreBox, BorderLayout.WEST);
@@ -72,6 +69,8 @@ public class ScorePanel extends JPanel {
 
             usernames[i] = currentUsername;
             scores[i] = currentScore;
+            currentUsername.setFont(scoresFont);
+            currentScore.setFont(scoresFont);
 
             currentUserScore.add(currentUsername);
             currentUserScore.add(currentScore);
@@ -99,7 +98,7 @@ public class ScorePanel extends JPanel {
     }
 
     public void updateScore() {
-        List<String> maxScores = getMaxScores();
+        List<String> maxScores = LevelGenerator.readFileLines(Resources.getScorePath());
         String[] playerAndScore = null;
         for (int i = 0; i < MAX_USER_SCORES && i < maxScores.size(); i++) {
             try {
@@ -112,15 +111,4 @@ public class ScorePanel extends JPanel {
             catch (ArrayIndexOutOfBoundsException | PatternSyntaxException e) { e.printStackTrace(); }
         }
     }
-
-    private List<String> getMaxScores() {
-        List<String> lines = LevelGenerator.readFileLines(Resources.getScorePath());
-        return lines;
-    }
-    
-    /*@Override
-    protected void paintComponent(Graphics g) {
-        super.paintComponent(g);
-        // You can add custom painting code here if needed
-    }*/
 }
