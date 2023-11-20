@@ -27,6 +27,13 @@ public class Resources {
     public static String getScorePath() { return "src/resources/levels/scores.txt"; }
     public static Color getForegroundColor() { return foregroundColors[theme]; }
 
+    public static String getBoardGif() { return getImagesFolderPath() + "bg_board.gif"; }
+    public static String getBackgroundImage() { return getImagesFolderPath() + "background.png"; }
+    public static String getLifeGif() { return getImagesFolderPath() + "life.gif"; }
+
+    public static String getSoundImage() { return getMenuImagesFolderPath() + "Sound.png"; }
+    public static String getMuteImage() { return getMenuImagesFolderPath() + "Mute.png"; }
+
     // START SUBJECT METHODS.
     public static void registerObserver(Observer observer) { observers.add(observer); }
     public static void removeObserver(Observer observer) { observers.remove(observer); }
@@ -37,3 +44,4 @@ public class Resources {
     }
     // END SUBJECT METHODS.
 }
+

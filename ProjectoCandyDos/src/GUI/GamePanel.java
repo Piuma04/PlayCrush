@@ -27,8 +27,6 @@ public class GamePanel extends JPanel {
     //private static final String font = "DejaVu";
     //private static final String font = "MonoLisa";
 
-    private static final String[] resources = { "bg_board.gif", "life.gif", "bg_gamedata.png" };
-
     protected JPanel contentPanel;
 
     protected JPanel boardPanel;
@@ -272,15 +270,15 @@ public class GamePanel extends JPanel {
         // END SET LABEL COLORS.
 
         Dimension s = boardPanel.getPreferredSize();
-        boardBackground = new ImageIcon(Resources.getImagesFolderPath() + resources[0]);
+        boardBackground = new ImageIcon(Resources.getBoardGif());
         boardBackground.setImage(boardBackground.getImage().getScaledInstance(s.width, s.height, 0));
         
         s = contentPanel.getPreferredSize();
-        gameDataBackground = new ImageIcon(Resources.getImagesFolderPath() + resources[2]);
+        gameDataBackground = new ImageIcon(Resources.getBackgroundImage());
         gameDataBackground.setImage(gameDataBackground.getImage().getScaledInstance(s.width, s.height, 0));
 
         int liveIconSize = (int)((contentPanel.getPreferredSize().getWidth() - boardPanel.getPreferredSize().getWidth()) / 4.0);
-        ImageIcon liveIcon = new ImageIcon(Resources.getImagesFolderPath() + resources[1]);
+        ImageIcon liveIcon = new ImageIcon(Resources.getLifeGif());
         liveIcon.setImage(liveIcon.getImage().getScaledInstance(liveIconSize, liveIconSize, Image.SCALE_DEFAULT));
         live1.setIcon(liveIcon);
         live2.setIcon(liveIcon);

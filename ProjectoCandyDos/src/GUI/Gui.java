@@ -43,12 +43,12 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
     private static final String gameName = "PlayCrush";
     private static final String menuFont = "Helvetica";
 
-    protected static final String[] resources = { "bg_gamedata.png", "life.gif", "Sound.png", "Mute.png", "vacio.png" };
     protected ImageIcon menuBackground;
 
     protected JLabel levelLabels[];
     protected JLabel muteLabel;
     protected JLabel menuTypeLabel;
+    protected JLabel menuTitleLabel;
 
     protected boolean bMuted;
 
@@ -120,9 +120,9 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
     }
 
     protected void initializeMenuPanel() {
-        JLabel menu = new JLabel("MAIN MENU");
-        menu.setFont(new Font(menuFont, Font.PLAIN, getPreferredSize().width/10));
-        menu.setHorizontalAlignment(JLabel.CENTER);
+        menuTitleLabel = new JLabel("MAIN MENU");
+        menuTitleLabel.setFont(new Font(menuFont, Font.PLAIN, getPreferredSize().width/10));
+        menuTitleLabel.setHorizontalAlignment(JLabel.CENTER);
 
         final Color MOUSE_HOVER_COLOR = new Color(210, 210, 210);
 
@@ -284,7 +284,7 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
         JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
 
         topPanel.add(checkMaxScoresButton, BorderLayout.WEST);
-        topPanel.add(menu, BorderLayout.CENTER);
+        topPanel.add(menuTitleLabel, BorderLayout.CENTER);
         topPanel.add(checkBoxesPanel, BorderLayout.EAST);
 
         centerPanel.add(levels, BorderLayout.CENTER);
@@ -333,8 +333,8 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
 
         soundManager.setMute(bMuted);
 
-        String currentMutedPath = bMuted ? resources[3] : resources[2]; 
-        ImageIcon temp = new ImageIcon(Resources.getMenuImagesFolderPath() + currentMutedPath);
+        String currentMutedPath = bMuted ? Resources.getMuteImage() : Resources.getSoundImage(); 
+        ImageIcon temp = new ImageIcon(currentMutedPath);
         temp.setImage(temp.getImage().getScaledInstance(newSize, newSize, 0));
 
         muteLabel.setIcon(temp);
@@ -423,8 +423,10 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
 
     public void updateResources() {
         Dimension s = menuPanel.getPreferredSize();
-        menuBackground = new ImageIcon(Resources.getImagesFolderPath() + resources[0]);
+        menuBackground = new ImageIcon(Resources.getBackgroundImage());
         menuBackground.setImage(menuBackground.getImage().getScaledInstance(s.width, s.height, 0));
+
+        menuTitleLabel.setForeground(Resources.getForegroundColor());
 
         int newSize = Game.getLabelSize()/2;
 
@@ -435,7 +437,7 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
             levelLabels[i].setIcon(temp);
         }
 
-        temp = new ImageIcon(Resources.getImagesFolderPath() + resources[1]);
+        temp = new ImageIcon(Resources.getLifeGif());
         temp.setImage(temp.getImage().getScaledInstance(newSize, newSize, 0));
         menuTypeLabel.setIcon(temp);
 
