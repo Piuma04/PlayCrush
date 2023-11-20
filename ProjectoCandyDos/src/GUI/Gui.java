@@ -150,7 +150,8 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
                                             gamePanel.repaint();
                                         }
                                     } else {
-                                        if (askUserMayLoseLive("The game in progress will be reloaded.")) {
+                                        if (askUserMayLoseLive("The game in progress will be reloaded. \n"
+                                        		+ "Are you sure you want to change?")) {
                                             nextTheme();
                                             myGame.reloadLevelWithoutGraphicalUpdate();
                                         }

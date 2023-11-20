@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Set;
 
 import Enums.Colour;
+import Enums.Values;
 
 import java.util.HashSet;
 import Interfaces.Equivalent;
@@ -68,7 +69,7 @@ public class Wrapped extends Entity {
         return toDestroy;
     }
 
-    @Override public int getScore() { return 50; }
+    @Override public int getScore() { return Values.Wrapped; }
 
     public String toString() { return super.setStringColor("W"); }
 }

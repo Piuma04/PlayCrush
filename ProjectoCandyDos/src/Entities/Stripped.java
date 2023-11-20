@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Set;
 
 import Enums.Colour;
+import Enums.Values;
 
 import java.util.HashSet;
 
@@ -83,7 +84,7 @@ public class Stripped extends Entity {
         return toDestroy;
     }
 
-    @Override public int getScore() { return isHorizontal ? 45 : 35; }
+    @Override public int getScore() { return isHorizontal ? Values.HorizontalStripped : Values.VerticalStripped; }
 
     public String toString() { return super.setStringColor((isHorizontal ? "H" : "V")); }
 }
