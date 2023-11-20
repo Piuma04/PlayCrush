@@ -38,14 +38,20 @@ public class MegaStripped extends Entity {
     	return specialCase(c, b);
     	
     }
+    
+    @Override
     public Set<Block> getSpecialDestroyables(Stripped c, Board b){
     	return specialCase(c, b);
     	
     }
+    
+    @Override
     public Set<Block> getSpecialDestroyables(Wrapped c, Board b){
     	return specialCase(c,b);
     	
     }
+    
+    @Override
     public Set<Block> getSpecialDestroyables(MegaStripped m,  Board b){
     	return specialCase(m, b);
     }
