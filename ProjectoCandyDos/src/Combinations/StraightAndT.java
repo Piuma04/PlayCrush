@@ -40,7 +40,8 @@ public class StraightAndT extends BaseCombination {
         }
         return combinations;
     }
-
+    
+    @Override
     protected Entity checkFullCombination(Block block, Set<Block> combinationsOut) {
         final int MAX_NUMER_CANDYS_FOR_CREATION = 7;
         List<PriorityEntity> candys = new LinkedList<PriorityEntity>();
