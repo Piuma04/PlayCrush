@@ -17,7 +17,7 @@ import Logic.Block;
 import Logic.Board;
 import Logic.VisualEntityDummy;
 
-public abstract class Entity extends VisualEntityDummy implements Equivalent, Swappable, SpecialDestroy,Collateral {
+public abstract class Entity extends VisualEntityDummy implements Equivalent, Swappable, SpecialDestroy, Collateral {
     protected Colour colour;
     protected String explosionGif;
 
