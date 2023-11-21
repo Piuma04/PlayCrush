@@ -30,9 +30,15 @@ public class Resources {
     public static String getBoardGif() { return getImagesFolderPath() + "bg_board.gif"; }
     public static String getBackgroundImage() { return getImagesFolderPath() + "background.png"; }
     public static String getLifeGif() { return getImagesFolderPath() + "life.gif"; }
+    
+    public static String getContinueImage() { return getImagesFolderPath() + "Continue.png"; }
+    public static String getContinueHoverImage() { return getImagesFolderPath() + "ContinueHover.png"; }
 
     public static String getSoundImage() { return getMenuImagesFolderPath() + "Sound.png"; }
     public static String getMuteImage() { return getMenuImagesFolderPath() + "Mute.png"; }
+
+    public static String getScoresImage() { return getMenuImagesFolderPath() + "Scores.png"; }
+    public static String getScoresHoverImage() { return getMenuImagesFolderPath() + "ScoresHover.png"; }
 
     // START SUBJECT METHODS.
     public static void registerObserver(Observer observer) { observers.add(observer); }

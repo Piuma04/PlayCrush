@@ -4,13 +4,13 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.GridBagLayout;
+import java.awt.Image;
 import java.awt.GridBagConstraints;
 import java.awt.Insets;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
-import java.awt.event.ActionEvent;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
@@ -50,6 +50,9 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
     protected JLabel menuTypeLabel;
     protected JLabel menuTitleLabel;
 
+    protected ImageIcon continueLabelIcon;
+    protected ImageIcon continueLabelIconHover;
+
     protected boolean bMuted;
 
     protected Game myGame;
@@ -74,7 +77,7 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
         final Dimension dim = new Dimension(width, height);
 
         setTitle(gameName);
-        setResizable(true);
+        setResizable(false);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setPreferredSize(dim);
         pack();
@@ -120,8 +123,9 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
     }
 
     protected void initializeMenuPanel() {
+        Dimension size = getPreferredSize();
         menuTitleLabel = new JLabel("MAIN MENU");
-        menuTitleLabel.setFont(new Font(menuFont, Font.PLAIN, getPreferredSize().width/10));
+        menuTitleLabel.setFont(new Font(menuFont, Font.PLAIN, size.width/10));
         menuTitleLabel.setHorizontalAlignment(JLabel.CENTER);
 
         final Color MOUSE_HOVER_COLOR = new Color(210, 210, 210);
@@ -134,8 +138,9 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
         menuTypeLabel.setBackground(MOUSE_HOVER_COLOR);
         menuTypeLabel.setOpaque(false);
         menuTypeLabel.addMouseListener(new MouseAdapter() {
+
                             @Override
-                            public void mouseClicked(MouseEvent e) {
+                            public void mousePressed(MouseEvent e) {
                                 menuTypeLabel.setOpaque(false);
 
                                 if (myGame.isLoaded()) {
@@ -150,8 +155,7 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
                                             gamePanel.repaint();
                                         }
                                     } else {
-                                        if (askUserMayLoseLive("The game in progress will be reloaded. \n"
-                                        		+ "Are you sure you want to change?")) {
+                                        if (askUserMayLoseLive("The game in progress will be reloaded.\nDo you wish to proceed?")) {
                                             nextTheme();
                                             myGame.reloadLevelWithoutGraphicalUpdate();
                                         }
@@ -182,7 +186,7 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
         muteLabel.setOpaque(false);
         muteLabel.addMouseListener(new MouseAdapter() {
                             @Override
-                            public void mouseClicked(MouseEvent e) {
+                            public void mousePressed(MouseEvent e) {
                                 muteLabel.setOpaque(false);
                                 // MUTE
                                 toggleMuteState();
@@ -203,16 +207,65 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
                             }
                         });
 
-        JButton continueButton = new JButton("Continue Game");
-        continueButton.setHorizontalAlignment(JButton.CENTER);
-        continueButton.addActionListener( (ActionEvent ev) -> { if (myGame.isLoaded()) openGame(); });
+        continueLabelIcon = new ImageIcon();
+        continueLabelIconHover = new ImageIcon();
+
+        JLabel continueLabel = new JLabel();
+        continueLabel.setHorizontalAlignment(JButton.CENTER);
+        continueLabel.setIcon(continueLabelIcon);
         
-        JButton checkMaxScoresButton = new JButton("SCORES");
-        checkMaxScoresButton.addActionListener((ActionEvent ev) -> {
-            Component toOpen = getGlassPane() == scorePanel ? emptyGlassPanel : scorePanel;
-            openOverlayPane(toOpen);
-            //showMaxScores();
+        continueLabel.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                continueLabel.setIcon(continueLabelIcon);
+                if (!myGame.isLoaded())
+                    myGame.loadLevel(1);
+                openGame();
+            }
+            
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                continueLabel.setIcon(continueLabelIconHover);
+            }
+            
+            @Override
+            public void mouseExited(MouseEvent e) {
+                continueLabel.setIcon(continueLabelIcon);
+            }
         });
+
+        JLabel checkMaxScoresLabel = new JLabel();
+
+        int scoreIconWidth = size.width/5;
+        int scoreIconHeight = size.height/8;
+
+        ImageIcon temp = null;
+        temp = new ImageIcon(Resources.getScoresImage());
+        final ImageIcon scoreLabelIcon = new ImageIcon(temp.getImage().getScaledInstance(scoreIconWidth, scoreIconHeight, Image.SCALE_SMOOTH));
+        
+        temp = new ImageIcon(Resources.getScoresHoverImage());
+        final ImageIcon scoreLabelIconHover = new ImageIcon(temp.getImage().getScaledInstance(scoreIconWidth, scoreIconHeight, Image.SCALE_SMOOTH));
+        
+        checkMaxScoresLabel.setIcon(scoreLabelIcon);
+
+        checkMaxScoresLabel.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                Component toOpen = getGlassPane() == scorePanel ? emptyGlassPanel : scorePanel;
+                openOverlayPane(toOpen);
+            }
+
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                checkMaxScoresLabel.setIcon(scoreLabelIconHover);
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                checkMaxScoresLabel.setIcon(scoreLabelIcon);
+            }
+        });
+
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(20, 20, 20, 20); // Optional: Add some padding
@@ -229,7 +282,7 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
 
             level.addMouseListener(new MouseAdapter() {
                                 @Override
-                                public void mouseClicked(MouseEvent e) {
+                                public void mousePressed(MouseEvent e) {
                                     level.setOpaque(false);
                                     boolean bEnterLevel = true;
 
@@ -284,13 +337,13 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
         JPanel centerPanel = new JPanel(new BorderLayout());
         JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
 
-        topPanel.add(checkMaxScoresButton, BorderLayout.WEST);
+        topPanel.add(checkMaxScoresLabel, BorderLayout.WEST);
         topPanel.add(menuTitleLabel, BorderLayout.CENTER);
         topPanel.add(checkBoxesPanel, BorderLayout.EAST);
 
         centerPanel.add(levels, BorderLayout.CENTER);
 
-        bottomPanel.add(continueButton);
+        bottomPanel.add(continueLabel);
 
         checkBoxesPanel.setOpaque(false);
         levels.setOpaque(false);
@@ -441,6 +494,15 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
         temp = new ImageIcon(Resources.getLifeGif());
         temp.setImage(temp.getImage().getScaledInstance(newSize, newSize, 0));
         menuTypeLabel.setIcon(temp);
+
+
+        int continueIconWidth = s.width/8;
+        int continueIconHeight = continueIconWidth;
+        temp = new ImageIcon(Resources.getContinueImage());
+        continueLabelIcon.setImage(temp.getImage().getScaledInstance(continueIconWidth, continueIconHeight, Image.SCALE_SMOOTH));
+        
+        temp = new ImageIcon(Resources.getContinueHoverImage());
+        continueLabelIconHover.setImage(temp.getImage().getScaledInstance(continueIconWidth, continueIconHeight, Image.SCALE_SMOOTH));
 
         soundManager.loopBackgroundMusic();
     }
