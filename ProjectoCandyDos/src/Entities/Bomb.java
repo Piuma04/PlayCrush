@@ -68,7 +68,7 @@ public class Bomb extends Entity implements PausableObserver {
         gEntity.addComponent(myTimer, BorderLayout.CENTER);
     }
 
-    @Override public boolean isEquivalent(Equivalent e) { return e.isEquivalent(this); }
+    @Override public boolean isEquivalent(Equivalent e) { return e.isEqual(this); }
     @Override public boolean isEqual(Bomb b) { return true; }
     @Override public boolean hasCollateralDamage() { return true; }
 

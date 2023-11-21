@@ -13,6 +13,7 @@ public interface CandyFactory {
     public Entity createEmpty(int row, int column);
 
     public Entity createBomb(int row, int column, GameOverOnly game, int seconds);
+    public Entity createBombWithoutTimer(int row, int column, GameOverOnly game);
 
     public Modifier createJelly(int row, int column);
 

@@ -187,7 +187,7 @@ public class LevelGenerator {
         case 'Q':
             String temp = String.valueOf(id.toCharArray(), 1, id.length() - 1);
             int seconds = temp.isEmpty() ? 59 : Integer.valueOf(temp);
-            e = candyFactory.createBomb(r, c, game, seconds);
+            e = game == null ? candyFactory.createBombWithoutTimer(r, c, null) : candyFactory.createBomb(r, c, game, seconds);
             break;
         }
         return e;

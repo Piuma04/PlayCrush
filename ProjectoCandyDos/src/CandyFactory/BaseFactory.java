@@ -43,6 +43,9 @@ public abstract class BaseFactory implements CandyFactory {
         game.addPausableObserver(b);
         return b;
     }
+    @Override public Entity createBombWithoutTimer(int row, int column, GameOverOnly game) {
+        return new Bomb(row, column, game, 0);
+    }
 
     @Override public Modifier createJelly(int row, int column)                    { return new Jelly(row, column); }
 

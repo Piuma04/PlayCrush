@@ -89,7 +89,7 @@ public class Game implements GameOverOnly {
     private void _finalWin() {
         setPaused(true);
         myGui.playWinSound();
-        myGui.showMessage("Congratulations! You Won", "Exit");
+        myGui.showMessage("Triumph is yours!", "Exit");
         score.save(myGui.requestPlayerName());
         myGui.close();
     }
