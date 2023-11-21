@@ -1,6 +1,6 @@
 package Entities;
 
-import Enums.Values;
+import Enums.SCORE_VALUES;
 import Interfaces.Equivalent;
 
 public class Jelly extends Modifier {
@@ -19,7 +19,7 @@ public class Jelly extends Modifier {
         setImage(null);
     }
 
-    @Override public int getScore() { return Values.Jelly; }
+    @Override public int getScore() { return SCORE_VALUES.JELLY; }
 
     public String toString() { return "J"; }
 }

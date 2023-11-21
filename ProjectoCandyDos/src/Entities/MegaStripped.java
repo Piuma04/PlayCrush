@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Set;
 
 import Enums.Colour;
-import Enums.Values;
+import Enums.SCORE_VALUES;
 import Interfaces.Equivalent;
 import Interfaces.SpecialDestroy;
 import Interfaces.Swappable;
@@ -74,7 +74,7 @@ public class MegaStripped extends Entity {
         return toDestroy;
     }
 
-    @Override public int getScore() { return Values.MegaStripped; }
+    @Override public int getScore() { return SCORE_VALUES.MEGASTRIPPED; }
 
     public String toString() { return super.setStringColor("M"); }
 }

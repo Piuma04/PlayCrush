@@ -2,8 +2,8 @@ package Enums;
 
 public enum Colour {
     NONE,
-    RED(5), YELLOW(20), GREEN(10), PURPLE(25), BLUE(20),
-    GLAZED(25), BOMB(150);
+    RED(SCORE_VALUES.RED), YELLOW(SCORE_VALUES.YELLOW), GREEN(SCORE_VALUES.GREEN), PURPLE(SCORE_VALUES.PURPLE), BLUE(SCORE_VALUES.BLUE),
+    GLAZED(SCORE_VALUES.GLAZED), BOMB(SCORE_VALUES.BOMB);
 
     private final int score;
     private Colour() { score = 0; }
