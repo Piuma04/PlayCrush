@@ -101,6 +101,7 @@ public class Game implements GameOverOnly {
         int newLevel = myLevel.getCurrentLevel()+1;
         loadLevel(newLevel);
         myGui.notifyNextLevel(newLevel);
+        setPaused(false);
     }
 
     synchronized public void lost() {
