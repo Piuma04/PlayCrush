@@ -55,5 +55,6 @@ public class Timer implements PausableObserver{
         }
     }
 
+    @Override
     public String toString() { return "Paused: " + stopped + " "+ minutes + ":" + seconds;  }
 }

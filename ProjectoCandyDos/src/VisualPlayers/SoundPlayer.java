@@ -123,5 +123,6 @@ public class SoundPlayer implements Observer {
             });
      }
 
+    @Override
     public String toString() { return filename; }
 }
