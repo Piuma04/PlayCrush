@@ -37,8 +37,8 @@ public class Resources {
     public static String getSoundImage() { return getMenuImagesFolderPath() + "Sound.png"; }
     public static String getMuteImage() { return getMenuImagesFolderPath() + "Mute.png"; }
 
-    public static String getScoresImage() { return getMenuImagesFolderPath() + "Scores.png"; }
-    public static String getScoresHoverImage() { return getMenuImagesFolderPath() + "ScoresHover.png"; }
+    public static String getScoresImage() { return "src/resources/"+ themes[theme]+ "/images/Scores.png"; }
+    public static String getScoresHoverImage() { return "src/resources/"+ themes[theme]+ "/images/ScoresHover.png"; }
 
     // START SUBJECT METHODS.
     public static void registerObserver(Observer observer) { observers.add(observer); }
