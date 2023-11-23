@@ -113,7 +113,7 @@ public abstract class BaseCombination implements CombinationLogic {
             combinationsOut.add(block);
             combinationsOut.addAll(consecutiveH);
             if (hSize == STRIPPED_COMBINATION_SIZE)
-                entity = new PriorityEntity(candyFactory.createHorizontalStripped(row, column, color), 1);
+                entity = new PriorityEntity(candyFactory.createVerticalStripped(row, column, color), 1);
         }
         else if (vSize >= MIN_COMBINATION_SIZE) {
             combinationsOut.add(block);
