@@ -1,7 +1,6 @@
 package GUI;
 
 import java.awt.FlowLayout;
-import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.GridBagLayout;
 import java.awt.Image;
@@ -41,14 +40,14 @@ import Animations.CentralAnimator;
 public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
 
     private static final String gameName = "PlayCrush";
-    private static final String menuFont = "Helvetica";
 
     protected ImageIcon menuBackground;
 
     protected JLabel levelLabels[];
     protected JLabel muteLabel;
     protected JLabel menuTypeLabel;
-    protected JLabel menuTitleLabel;
+
+    protected ImageIcon menuTitleLabelIcon;
 
     protected ImageIcon continueLabelIcon;
     protected ImageIcon continueLabelIconHover;
@@ -126,15 +125,10 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
     }
 
     protected void initializeMenuPanel() {
-        Dimension size = getPreferredSize();
-        
-        
-        menuTitleLabel = new JLabel();
-        
-        ImageIcon menuLabelIcon = new ImageIcon(Resources.getMenuIconPath());
-        menuLabelIcon.setImage(menuLabelIcon.getImage().getScaledInstance(size.width/2, size.height/5, Image.SCALE_SMOOTH));
-        menuTitleLabel.setIcon(menuLabelIcon);
-        
+        JLabel menuTitleLabel = new JLabel();
+
+        menuTitleLabelIcon = new ImageIcon();
+        menuTitleLabel.setIcon(menuTitleLabelIcon);
         menuTitleLabel.setHorizontalAlignment(JLabel.CENTER);
 
         final Color MOUSE_HOVER_COLOR = new Color(210, 210, 210);
@@ -482,11 +476,12 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
         menuBackground = new ImageIcon(Resources.getBackgroundImage());
         menuBackground.setImage(menuBackground.getImage().getScaledInstance(size.width, size.height, 0));
 
-        menuTitleLabel.setForeground(Resources.getForegroundColor());
+        ImageIcon temp;
+        temp = new ImageIcon(Resources.getMenuImage());
+        menuTitleLabelIcon.setImage(temp.getImage().getScaledInstance(size.width/2, size.height/5, Image.SCALE_SMOOTH));
 
         int newSize = Game.getLabelSize()/2;
 
-        ImageIcon temp;
         for (int i = 0; i < levelLabels.length; i++) {
             temp = new ImageIcon(Resources.getImagesFolderPath() + "Levels/" + (i+1) + ".png");
             temp.setImage(temp.getImage().getScaledInstance(newSize, newSize, 0));
@@ -497,10 +492,6 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
         temp.setImage(temp.getImage().getScaledInstance(newSize, newSize, 0));
         menuTypeLabel.setIcon(temp);
 
-        ImageIcon menuLabelIcon = new ImageIcon(Resources.getMenuIconPath());
-        menuLabelIcon.setImage(menuLabelIcon.getImage().getScaledInstance(size.width/2, size.height/5, Image.SCALE_SMOOTH));
-        menuTitleLabel.setIcon(menuLabelIcon);
-        
         int continueIconWidth = size.width/8;
         int continueIconHeight = continueIconWidth;
         temp = new ImageIcon(Resources.getContinueImage());
