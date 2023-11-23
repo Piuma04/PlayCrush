@@ -49,11 +49,12 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
     protected JLabel muteLabel;
     protected JLabel menuTypeLabel;
     protected JLabel menuTitleLabel;
-    protected JLabel checkMaxScoresLabel;
-    
 
     protected ImageIcon continueLabelIcon;
     protected ImageIcon continueLabelIconHover;
+
+    protected ImageIcon scoreLabelIcon;
+    protected ImageIcon scoreLabelIconHover;
 
     protected boolean bMuted;
 
@@ -236,9 +237,28 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
             }
         });
 
-        checkMaxScoresLabel = new JLabel();
+        scoreLabelIcon = new ImageIcon();
+        scoreLabelIconHover = new ImageIcon();
 
-        addScoreLabels();
+        JLabel checkMaxScoresLabel = new JLabel();
+        checkMaxScoresLabel.setIcon(scoreLabelIcon);
+        checkMaxScoresLabel.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                Component toOpen = getGlassPane() == scorePanel ? emptyGlassPanel : scorePanel;
+                openOverlayPane(toOpen);
+            }
+
+            @Override
+            public void mouseEntered(MouseEvent e) {
+                checkMaxScoresLabel.setIcon(scoreLabelIconHover);
+            }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                checkMaxScoresLabel.setIcon(scoreLabelIcon);
+            }
+        });
 
 
         GridBagConstraints gbc = new GridBagConstraints();
@@ -468,19 +488,25 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
         temp.setImage(temp.getImage().getScaledInstance(newSize, newSize, 0));
         menuTypeLabel.setIcon(temp);
 
-
+        
         int continueIconWidth = s.width/8;
         int continueIconHeight = continueIconWidth;
         temp = new ImageIcon(Resources.getContinueImage());
         continueLabelIcon.setImage(temp.getImage().getScaledInstance(continueIconWidth, continueIconHeight, Image.SCALE_SMOOTH));
-        
+
         temp = new ImageIcon(Resources.getContinueHoverImage());
         continueLabelIconHover.setImage(temp.getImage().getScaledInstance(continueIconWidth, continueIconHeight, Image.SCALE_SMOOTH));
 
+
+        int scoreIconWidth = s.width/5;
+        int scoreIconHeight = s.height/8;
+        temp = new ImageIcon(Resources.getScoresImage());
+        scoreLabelIcon.setImage(temp.getImage().getScaledInstance(scoreIconWidth, scoreIconHeight, Image.SCALE_SMOOTH));
+
+        temp = new ImageIcon(Resources.getScoresHoverImage());
+        scoreLabelIconHover.setImage(temp.getImage().getScaledInstance(scoreIconWidth, scoreIconHeight, Image.SCALE_SMOOTH));
+
         soundManager.loopBackgroundMusic();
-        
-        addScoreLabels();
-        
     }
 
     public void close() { this.dispatchEvent(new WindowEvent(this, WindowEvent.WINDOW_CLOSING)); }
@@ -503,45 +529,4 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
     }
 
     @Override public void deleteDrawable(Drawable drawable) { gamePanel.removeEntity(drawable); }
-    
-    
-    private void addScoreLabels() {
-    	 
-    	Dimension size = getPreferredSize();
-         
-    	 int scoreIconWidth = size.width/5;
-         int scoreIconHeight = size.height/8;
-         
-         ImageIcon temp2 = null;
-        
-         temp2 = new ImageIcon(Resources.getScoresImage());
-         final ImageIcon scoreLabelIcon = new ImageIcon(temp2.getImage().getScaledInstance(scoreIconWidth, scoreIconHeight, Image.SCALE_SMOOTH));
-         
-         temp2 = new ImageIcon(Resources.getScoresHoverImage());
-         final ImageIcon scoreLabelIconHover = new ImageIcon(temp2.getImage().getScaledInstance(scoreIconWidth, scoreIconHeight, Image.SCALE_SMOOTH));
-         
-         checkMaxScoresLabel.setIcon(scoreLabelIcon);
-
-         checkMaxScoresLabel.addMouseListener(new MouseAdapter() {
-             @Override
-             public void mousePressed(MouseEvent e) {
-                 Component toOpen = getGlassPane() == scorePanel ? emptyGlassPanel : scorePanel;
-                 openOverlayPane(toOpen);
-             }
-
-             @Override
-             public void mouseEntered(MouseEvent e) {
-                 checkMaxScoresLabel.setIcon(scoreLabelIconHover);
-             }
-
-             @Override
-             public void mouseExited(MouseEvent e) {
-                 checkMaxScoresLabel.setIcon(scoreLabelIcon);
-             }
-         });
-         
-    }
-    
-    
-    
 }
