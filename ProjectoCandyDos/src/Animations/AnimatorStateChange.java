@@ -16,6 +16,8 @@ import VisualPlayers.GifPlayer;
  */
 public class AnimatorStateChange extends Thread implements Animator {
 
+    private static final int _id = 2;
+
     private static ImageStorage imageStorage = new ImageStorage();
     private static GifPlayer gifPlayer = new GifPlayer();
 
@@ -56,7 +58,7 @@ public class AnimatorStateChange extends Thread implements Animator {
 
     @Override public Drawable getDrawable() { return drawable; }
     @Override public void startAnimation() { this.start(); }
-    @Override public int id() { return 2; }
+    @Override public int id() { return _id; }
     private static boolean isGif(String imagePath) { return imagePath != null && imagePath.endsWith(".gif"); }
     
     //public String toString() { return "State(" + drawable.getLogicalEntity().toString() + ")"; }

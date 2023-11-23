@@ -42,9 +42,11 @@ public class Drawable extends JComponent implements GraphicalEntity {
     public LogicEntity getLogicalEntity() { return myLogicEntity; }
 
     public void setIcon(Icon icon) { myIcon = icon; }
+    public Icon getIcon() { return myIcon; }
     
     @Override public void notifyChangeState()    { agui.animateChangeState(this); }
     @Override public void notifyChangePosition() { agui.animateMovement(this); }
+    @Override public void notifyHint() { agui.animateHint(this); }
     @Override public void setSkipQueue(boolean skipQueue) { bSkipQueue = skipQueue; }
     public boolean getSkipQueue() { return bSkipQueue; }
 

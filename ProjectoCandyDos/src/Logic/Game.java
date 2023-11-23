@@ -17,7 +17,7 @@ public class Game implements GameOverOnly {
     public static final int LEFT = 15002;
     public static final int RIGHT = 15003;
 
-    public final int SCORE_SIGNIFICANT_PROGRESS = 500;
+    private final int SCORE_SIGNIFICANT_PROGRESS = 500;
 
     private Gui myGui;
     private Board myBoard;

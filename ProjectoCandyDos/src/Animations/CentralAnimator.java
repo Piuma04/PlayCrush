@@ -53,6 +53,11 @@ public class CentralAnimator implements AnimatorDriver {
             enqueueAnimator(animator);
     }
 
+    public void animateHint(Drawable drawable) {
+        Animator animator = new AnimatorHint(this, drawable);
+        enqueueAnimator(animator);
+    }
+
     public void playExplosionSound() {
         SoundPlayer s = gui.getExplosionSound();
         if (s != null) {

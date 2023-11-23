@@ -367,6 +367,8 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
                     case KeyEvent.VK_O:     { if (!animator.isActive()) myGame.lost(); break; }
                     case KeyEvent.VK_ESCAPE:
                     case KeyEvent.VK_P:     {  if (!animator.isActive() && !myGame.isAnimating()) openMenu(); break; }
+                    case KeyEvent.VK_I:     {  if (!animator.isActive() && !myGame.isAnimating()) //myGame.getHint();
+                        break; }
                 }
             }
         });
@@ -453,7 +455,9 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
 
     @Override public void animateMovement(Drawable c) { animator.animateChangePosition(c); }
     @Override public void animateChangeState(Drawable c) { animator.animateChangeState(c); }
-    public void playExplosionSound() { animator.playExplosionSound(); }
+    @Override public void animateHint(Drawable c) { animator.animateHint(c); }
+    @Override public void playExplosionSound() { animator.playExplosionSound(); }
+    @Override public void deleteDrawable(Drawable drawable) { gamePanel.removeEntity(drawable); }
 
     public int getPendingAnimations() { return pendingAnimations; }
 
@@ -528,5 +532,4 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
         return JOptionPane.showInputDialog(getContentPane(), "Ingrese su nombre");
     }
 
-    @Override public void deleteDrawable(Drawable drawable) { gamePanel.removeEntity(drawable); }
 }

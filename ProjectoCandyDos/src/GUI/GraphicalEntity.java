@@ -6,6 +6,7 @@ public interface GraphicalEntity {
 
     public void notifyChangeState();
     public void notifyChangePosition();
+    public void notifyHint();
     public void setSkipQueue(boolean skipQueue);
     /**
      * {@link java.awt.Container#add}
