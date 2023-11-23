@@ -127,8 +127,14 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
 
     protected void initializeMenuPanel() {
         Dimension size = getPreferredSize();
-        menuTitleLabel = new JLabel("MAIN MENU");
-        menuTitleLabel.setFont(new Font(menuFont, Font.PLAIN, size.width/10));
+        
+        
+        menuTitleLabel = new JLabel();
+        
+        ImageIcon menuLabelIcon = new ImageIcon(Resources.getMenuIconPath());
+        menuLabelIcon.setImage(menuLabelIcon.getImage().getScaledInstance(size.width/2, size.height/5, Image.SCALE_SMOOTH));
+        menuTitleLabel.setIcon(menuLabelIcon);
+        
         menuTitleLabel.setHorizontalAlignment(JLabel.CENTER);
 
         final Color MOUSE_HOVER_COLOR = new Color(210, 210, 210);
@@ -472,9 +478,9 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
     }
 
     public void updateResources() {
-        Dimension s = menuPanel.getPreferredSize();
+        Dimension size = menuPanel.getPreferredSize();
         menuBackground = new ImageIcon(Resources.getBackgroundImage());
-        menuBackground.setImage(menuBackground.getImage().getScaledInstance(s.width, s.height, 0));
+        menuBackground.setImage(menuBackground.getImage().getScaledInstance(size.width, size.height, 0));
 
         menuTitleLabel.setForeground(Resources.getForegroundColor());
 
@@ -491,8 +497,11 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
         temp.setImage(temp.getImage().getScaledInstance(newSize, newSize, 0));
         menuTypeLabel.setIcon(temp);
 
+        ImageIcon menuLabelIcon = new ImageIcon(Resources.getMenuIconPath());
+        menuLabelIcon.setImage(menuLabelIcon.getImage().getScaledInstance(size.width/2, size.height/5, Image.SCALE_SMOOTH));
+        menuTitleLabel.setIcon(menuLabelIcon);
         
-        int continueIconWidth = s.width/8;
+        int continueIconWidth = size.width/8;
         int continueIconHeight = continueIconWidth;
         temp = new ImageIcon(Resources.getContinueImage());
         continueLabelIcon.setImage(temp.getImage().getScaledInstance(continueIconWidth, continueIconHeight, Image.SCALE_SMOOTH));
@@ -501,8 +510,8 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
         continueLabelIconHover.setImage(temp.getImage().getScaledInstance(continueIconWidth, continueIconHeight, Image.SCALE_SMOOTH));
 
 
-        int scoreIconWidth = s.width/5;
-        int scoreIconHeight = s.height/8;
+        int scoreIconWidth = size.width/5;
+        int scoreIconHeight = size.height/8;
         temp = new ImageIcon(Resources.getScoresImage());
         scoreLabelIcon.setImage(temp.getImage().getScaledInstance(scoreIconWidth, scoreIconHeight, Image.SCALE_SMOOTH));
 
