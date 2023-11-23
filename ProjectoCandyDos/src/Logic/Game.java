@@ -58,13 +58,6 @@ public class Game implements GameOverOnly {
     public void swap(int direction) {
         List<Equivalent> destroyed = myBoard.swap(direction);
         update(destroyed);
-        // if won do not enter.
-        if (!destroyed.isEmpty()) {
-            boolean notMovesAvailable = myBoard.getHint().isEmpty();
-            if (notMovesAvailable) {
-                reshuffle();
-            }
-        }
     }
 
     public void reshuffle() {
@@ -75,7 +68,6 @@ public class Game implements GameOverOnly {
                 reshuffle();
             }
         });
-
     }
 
     public void move(int direction) {
@@ -203,8 +195,10 @@ public class Game implements GameOverOnly {
         myGui.updateScore(newScore);
     }
 
-	public void getHint() {
+	public void showHint() {
 		for(Block b : myBoard.getHint())
             b.getEntity().getGraphicalEntity().notifyHint();
     }
+
+    public boolean hintAvailable() { return !myBoard.getHint().isEmpty(); }
 }

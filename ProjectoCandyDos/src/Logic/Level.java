@@ -56,6 +56,9 @@ public class Level implements EventListener{
         	myGame.win();
         }else if(remainingMoves <= 0){
         	myGame.lost();
+        } else {
+            if (!l.isEmpty() && !myGame.hintAvailable())
+                myGame.reshuffle();
         }
         
     }

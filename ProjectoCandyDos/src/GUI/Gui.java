@@ -367,7 +367,7 @@ public class Gui extends JFrame implements GuiAnimable, GuiNotifiable {
                     case KeyEvent.VK_O:     { if (!animator.isActive()) myGame.lost(); break; }
                     case KeyEvent.VK_ESCAPE:
                     case KeyEvent.VK_P:     {  if (!animator.isActive() && !myGame.isAnimating()) openMenu(); break; }
-                    case KeyEvent.VK_I:     {  if (!animator.isActive() && !myGame.isAnimating()) myGame.getHint(); break; }
+                    case KeyEvent.VK_I:     {  if (!animator.isActive() && !myGame.isAnimating()) myGame.showHint(); break; }
                 }
             }
         });
