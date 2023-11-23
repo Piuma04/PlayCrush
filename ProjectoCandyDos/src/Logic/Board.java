@@ -173,23 +173,25 @@ public class Board {
             destroyed = swapEntities(newRow, newColumn);
         return destroyed;
     }
-    public Set<Block> getHint()//Requiere bloquear el teclado
+
+    public Set<Block> getHint()
     {
     	int directions[] = {Game.UP,Game.DOWN,Game.LEFT,Game.RIGHT};
     	Set<Block> hint = new HashSet<Block>();
     	Block currentBlock,adjacentBlock;
-    	for(int i = 0; i<ROWS && hint.isEmpty();i++)
-    		for(int j = 0; j<COLUMNS && hint.isEmpty();j++)
+    	for(int row = 0; row < ROWS && hint.isEmpty(); row++)
+    		for(int column = 0; column < COLUMNS && hint.isEmpty(); column++)
     		{
     			for(int d = 0;d<directions.length && hint.isEmpty();d++)
     			{
-    				 int[] newPosition = getNewPosition(i,j,directions[d]);
+    				 int[] newPosition = getNewPosition(row,column,directions[d]);
     				 int newRow = newPosition[0];
     			     int newColumn = newPosition[1];
     			     if (isValidBlockPosition(newRow, newColumn))
     			     	{
-    			    	 	currentBlock = getBlock(i,j);
+    			    	 	currentBlock = getBlock(row,column);
     			    	 	adjacentBlock = getBlock(newRow,newColumn);
+    			    	 	
     			    	 	if(!currentBlock.getEntity().getSpecialDestroy(adjacentBlock.getEntity(), this).isEmpty())
     			        	{
     			        		hint.add(currentBlock);
@@ -197,21 +199,59 @@ public class Board {
     			        	}
     			    	 	else
     			    	 	{
-    			    	 		currentBlock.swapEntityWithoutGraphicalUpdate(adjacentBlock);
-        			        	Set<Block> blocks = new HashSet<Block>();
-        			        	blocks.add(adjacentBlock);
-        			        	hint = combinationLogic.checkCombinations(blocks, new LinkedList<Entity>());
-        			        	currentBlock.swapEntityWithoutGraphicalUpdate(adjacentBlock);
-        			        	if(!hint.isEmpty())
-        			        	{
-        			        		hint.add(currentBlock);
-            			        	hint.remove(adjacentBlock);
-        			        	}
+    			    	 	    if (canSwap(currentBlock, adjacentBlock)) {
+        			    	 		currentBlock.swapEntityWithoutGraphicalUpdate(adjacentBlock);
+            			        	Set<Block> blocks = new HashSet<Block>();
+            			        	blocks.add(adjacentBlock);
+            			        	hint = combinationLogic.checkCombinations(blocks, new LinkedList<Entity>());
+            			        	currentBlock.swapEntityWithoutGraphicalUpdate(adjacentBlock);
+            			        	if(!hint.isEmpty())
+            			        	{
+            			        		hint.add(currentBlock);
+                			        	hint.remove(adjacentBlock);
+            			        	}
+    			    	 	    }
     			    	 	}
     			        }
     			}
     		}
     	return hint;
+    }
+
+    public List<Equivalent> reshuffle() {
+        Set<Block> combinations = new HashSet<Block>();
+        List<Entity> powerCandys = new LinkedList<Entity>();
+        List<Equivalent> destroyed = new LinkedList<Equivalent>();
+        Map<Integer, List<Block>> emptyBlocks;
+
+        do {
+            myGui.showMessage("Reshuffle", "continue");
+            deleteSwappablesFromBoard();
+
+            do // While there are remaining combinations, destroy them,fill the board, and check again
+             {
+                 destroyed.addAll(destroyEntities(combinations));
+                 for (Entity entity : powerCandys)
+                     associateEntity(entity.getRow(), entity.getColumn(), entity);
+                 powerCandys.clear();
+                 emptyBlocks = fillBoard();
+                 combinations = combinationLogic.checkRemainingCombinations(emptyBlocks, powerCandys);
+             }
+             while (!combinations.isEmpty());
+        } while (getHint().isEmpty());
+        
+        return destroyed;
+    }
+
+    private void deleteSwappablesFromBoard() {
+        for (int row = 0; row < Board.ROWS; row++) {
+            for (int col = 0; col < Board.COLUMNS; col++) {
+                Block b = getBlock(row, col);
+                if (dummy.isSwappable(b.getEntity())) {
+                    destroyEntity(row, col);
+                }
+            }
+        }
     }
 
     private List<Equivalent> swapEntities(int newRow, int newColumn) {
