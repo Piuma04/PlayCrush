@@ -1,9 +1,9 @@
-T
+L
 16,75
 B,15
-Y,R,B,B,P,G
-P,R,G,B,Y,B
-G,P,B,Y,Y,R
-G,B,R,P,R,Y
-R,G,P,B,B,P
+Y,R,Y,B,P,G
+P,R,G,G,Y,B
+G,B,B,Y,B,R
+G,P,R,B,R,Y
+R,G,P,R,P,P
 B,P,Y,G,R,R
