@@ -98,7 +98,7 @@ public class CentralAnimator implements AnimatorDriver {
                     if (lastType != animatorList.getCurrentType()) {
                         List<Animator> sameTypes = animatorList.peekSameTypes();
                         for (Animator a : sameTypes)
-                            startDrawableAnimation(a);  
+                            startDrawableAnimation(a);
                     }
                 }
                 while (animatorList.isEmpty() && !extraTasks.isEmpty())

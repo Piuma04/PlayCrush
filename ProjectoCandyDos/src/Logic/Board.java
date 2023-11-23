@@ -228,16 +228,13 @@ public class Board {
     }
 
     private void deleteSwappablesFromBoard() {
-        Set<Integer> columnsWithSwappables = new HashSet<Integer>();
-        for (int row = 0; row < Board.ROWS; row++) {
-            for (int col = 0; col < Board.COLUMNS; col++) {
-                if (!columnsWithSwappables.contains(col)) {
-                    Block b = getBlock(row, col);
-                    if (dummy.isSwappable(b.getEntity())) {
-                        destroyEntity(row, col);
-                    } else {
-                        columnsWithSwappables.add(col);
-                    }
+        for (int col = 0; col < Board.COLUMNS; col++) {
+            for (int row = 0; row < Board.ROWS; row++) {
+                Block b = getBlock(row, col);
+                if (dummy.isSwappable(b.getEntity())) {
+                    destroyEntity(row, col);
+                } else {
+                    break;
                 }
             }
         }
