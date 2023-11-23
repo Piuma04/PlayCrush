@@ -100,10 +100,9 @@ public class CentralAnimator implements AnimatorDriver {
                         for (Animator a : sameTypes)
                             startDrawableAnimation(a);  
                     }
-                } else {
-                    while (!extraTasks.isEmpty())
-                        extraTasks.poll().run();
                 }
+                while (animatorList.isEmpty() && !extraTasks.isEmpty())
+                    extraTasks.poll().run();
             });
         }
     }

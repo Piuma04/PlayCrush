@@ -2,7 +2,6 @@ package Logic;
 
 import java.util.ArrayList;
 import java.util.List;
-
 import GUI.Gui;
 import Interfaces.Equivalent;
 import Interfaces.GameOverOnly;
@@ -59,12 +58,24 @@ public class Game implements GameOverOnly {
     public void swap(int direction) {
         List<Equivalent> destroyed = myBoard.swap(direction);
         update(destroyed);
+        // if won do not enter.
         if (!destroyed.isEmpty()) {
             boolean notMovesAvailable = myBoard.getHint().isEmpty();
             if (notMovesAvailable) {
-                myGui.executeAfterAnimation(() -> { update(reshuffle()); });
+                reshuffle();
             }
         }
+    }
+
+    public void reshuffle() {
+        myGui.executeAfterAnimation( () -> {
+            myGui.showMessage("Reshuffle", "continue");
+            update(myBoard.reshuffle());
+            if (myBoard.getHint().isEmpty()) {
+                reshuffle();
+            }
+        });
+
     }
 
     public void move(int direction) {
@@ -78,8 +89,6 @@ public class Game implements GameOverOnly {
         myGui.executeAfterAnimation(() -> { myGui.updateScore(currentScore); });
         myLevel.update(destroyed);
     }
-
-    public List<Equivalent> reshuffle() { return myBoard.reshuffle(); }
 
     public void win() {
         if (!isAnimating()) {

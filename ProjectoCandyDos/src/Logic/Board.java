@@ -219,27 +219,11 @@ public class Board {
     }
 
     public List<Equivalent> reshuffle() {
+        deleteSwappablesFromBoard();
         Set<Block> combinations = new HashSet<Block>();
         List<Entity> powerCandys = new LinkedList<Entity>();
         List<Equivalent> destroyed = new LinkedList<Equivalent>();
-        Map<Integer, List<Block>> emptyBlocks;
-
-        do {
-            myGui.showMessage("Reshuffle", "continue");
-            deleteSwappablesFromBoard();
-
-            do // While there are remaining combinations, destroy them,fill the board, and check again
-             {
-                 destroyed.addAll(destroyEntities(combinations));
-                 for (Entity entity : powerCandys)
-                     associateEntity(entity.getRow(), entity.getColumn(), entity);
-                 powerCandys.clear();
-                 emptyBlocks = fillBoard();
-                 combinations = combinationLogic.checkRemainingCombinations(emptyBlocks, powerCandys);
-             }
-             while (!combinations.isEmpty());
-        } while (getHint().isEmpty());
-        
+        destroyRefillRepeat(destroyed, combinations, powerCandys);
         return destroyed;
     }
 
@@ -268,20 +252,24 @@ public class Board {
             combinations = combinationLogic.checkCombinations(combinations, powerCandys);
             combinations.addAll(b2.getEntity().getSpecialDestroy(b1.getEntity(), this));
             if (!combinations.isEmpty()) {
-                do // While there are remaining combinations, destroy them,fill the board, and
-                   // check again
-                {
-                    destroyed.addAll(destroyEntities(combinations));
-                    for (Entity entity : powerCandys)
-                        associateEntity(entity.getRow(), entity.getColumn(), entity);
-                    powerCandys.clear();
-                    Map<Integer, List<Block>> emptyBlocks = fillBoard();
-                    combinations = combinationLogic.checkRemainingCombinations(emptyBlocks, powerCandys);
-                }
-                while (!combinations.isEmpty());
+                destroyRefillRepeat(destroyed, combinations, powerCandys);
             }  else b1.swapEntity(b2);
         }
         return destroyed;
+    }
+
+    private void destroyRefillRepeat(List<Equivalent> destroyed, Set<Block> combinations, List<Entity> powerCandys) {
+        Map<Integer, List<Block>> emptyBlocks;
+        do // While there are remaining combinations, destroy them,fill the board, and check again
+        {
+            destroyed.addAll(destroyEntities(combinations));
+            for (Entity entity : powerCandys)
+                associateEntity(entity.getRow(), entity.getColumn(), entity);
+            powerCandys.clear();
+            emptyBlocks = fillBoard();
+            combinations = combinationLogic.checkRemainingCombinations(emptyBlocks, powerCandys);
+        }
+        while (!combinations.isEmpty());
     }
 
     private List<Equivalent> destroyEntities(Set<Block> toDestroy) {
