@@ -59,6 +59,19 @@ public class Game implements GameOverOnly {
     public void swap(int direction) {
         List<Equivalent> destroyed = myBoard.swap(direction);
         update(destroyed);
+        if (!destroyed.isEmpty())
+        {
+        	boolean notMovesAvailable = myBoard.getHint().isEmpty();
+        	if(notMovesAvailable)
+        	{
+        		myGui.executeAfterAnimation(
+        				() -> {
+        					myGui.showMessage("No moves left", "continue");
+        	        		lost();
+        				}
+        				);
+        	}
+        }
     }
 
     public void move(int direction) {
@@ -185,4 +198,9 @@ public class Game implements GameOverOnly {
         score.set(newScore);
         myGui.updateScore(newScore);
     }
+
+	public void getHint() {
+		for(Block b : myBoard.getHint())
+			b.getEntity().getGraphicalEntity().notifyHint();
+	}
 }

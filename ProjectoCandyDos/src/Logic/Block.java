@@ -45,7 +45,11 @@ public class Block extends VisualEntityDummy implements Focusable {
         block.setEntity(myEntity);
         myEntity = entity;
     }
-
+    public void swapEntityWithoutGraphicalUpdate(Block block) {
+        Entity entity = block.getEntity();
+        block.setEntity(myEntity);
+        myEntity = entity;
+    }
     public Entity destroyEntity() {
         Entity e = myEntity;
         myEntity.destroy();

@@ -58,9 +58,9 @@ public class Board {
     public Block getBlock(int row, int column) { return matrix[row][column]; }
     public Colour getBlockColour(Block block) { return block.getEntity().getColour(); }
 
-    private int[] getNewPosition(int direction) {
-        int row = playerRow;
-        int column = playerColumn;
+    private int[] getNewPosition(int i, int j , int direction) {
+        int row = i;
+        int column = j;
         switch (direction) {
         case Game.UP:
             row -= 1;
@@ -77,7 +77,7 @@ public class Board {
         }
         
         return new int[]{row, column};
-    }
+ }
 
     public void setCombinationLogic(CombinationLogic combination) { combinationLogic = combination; }
 
@@ -138,7 +138,7 @@ public class Board {
      * @see {@link Game#UP} {@link Game#DOWN} {@link Game#LEFT} {@link Game#RIGHT}
      */
     public void movePlayerDirection(int direction) {
-        int[] newPosition = getNewPosition(direction);
+        int[] newPosition = getNewPosition(playerRow, playerColumn, direction);
         int newRow = newPosition[0];
         int newColumn = newPosition[1];
         if (playerSetted && isValidBlockPosition(newRow, newColumn))
@@ -166,12 +166,52 @@ public class Board {
     public List<Equivalent> swap(int direction) {
         List<Equivalent> destroyed = new LinkedList<Equivalent>();
 
-        int[] newPosition = getNewPosition(direction);
+        int[] newPosition = getNewPosition(playerRow, playerColumn, direction);
         int newRow = newPosition[0];
         int newColumn = newPosition[1];
         if (isValidBlockPosition(newRow, newColumn))
             destroyed = swapEntities(newRow, newColumn);
         return destroyed;
+    }
+    public Set<Block> getHint()//Requiere bloquear el teclado
+    {
+    	int directions[] = {Game.UP,Game.DOWN,Game.LEFT,Game.RIGHT};
+    	Set<Block> hint = new HashSet<Block>();
+    	Block currentBlock,adjacentBlock;
+    	for(int i = 0; i<ROWS && hint.isEmpty();i++)
+    		for(int j = 0; j<COLUMNS && hint.isEmpty();j++)
+    		{
+    			for(int d = 0;d<directions.length && hint.isEmpty();d++)
+    			{
+    				 int[] newPosition = getNewPosition(i,j,directions[d]);
+    				 int newRow = newPosition[0];
+    			     int newColumn = newPosition[1];
+    			     if (isValidBlockPosition(newRow, newColumn))
+    			     	{
+    			    	 	currentBlock = getBlock(i,j);
+    			    	 	adjacentBlock = getBlock(newRow,newColumn);
+    			    	 	if(!currentBlock.getEntity().getSpecialDestroy(adjacentBlock.getEntity(), this).isEmpty())
+    			        	{
+    			        		hint.add(currentBlock);
+    			        		hint.add(adjacentBlock);
+    			        	}
+    			    	 	else
+    			    	 	{
+    			    	 		currentBlock.swapEntityWithoutGraphicalUpdate(adjacentBlock);
+        			        	Set<Block> blocks = new HashSet<Block>();
+        			        	blocks.add(adjacentBlock);
+        			        	hint = combinationLogic.checkCombinations(blocks, new LinkedList<Entity>());
+        			        	currentBlock.swapEntityWithoutGraphicalUpdate(adjacentBlock);
+        			        	if(!hint.isEmpty())
+        			        	{
+        			        		hint.add(currentBlock);
+            			        	hint.remove(adjacentBlock);
+        			        	}
+    			    	 	}
+    			        }
+    			}
+    		}
+    	return hint;
     }
 
     private List<Equivalent> swapEntities(int newRow, int newColumn) {
