@@ -60,7 +60,8 @@ public class AnimatorStateChange extends Thread implements Animator {
     private static boolean isGif(String imagePath) { return imagePath != null && imagePath.endsWith(".gif"); }
     
     //public String toString() { return "State(" + drawable.getLogicalEntity().toString() + ")"; }
-    public String toString() {
+    
+    @Override public String toString() {
         LogicEntity log = drawable.getLogicalEntity();
         String s = "State(" + log.toString() + ")";
         return  s;

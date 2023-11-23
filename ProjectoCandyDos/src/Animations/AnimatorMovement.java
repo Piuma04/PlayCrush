@@ -72,5 +72,6 @@ public class AnimatorMovement extends Thread implements Animator {
     @Override public void startAnimation() { this.start(); }
     @Override public final int id() { return _id; }
     
+    @Override
     public String toString() { return "Movement(" + drawable.getLogicalEntity().toString() + ")"; }
 }

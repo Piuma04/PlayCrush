@@ -21,5 +21,6 @@ public class AnimatorSound implements Animator {
         manager.notifyEndAnimation(this);
     }
     @Override public final int id() { return _id; }
-    public String toString()  { return "Sound(" + sound.toString() + ")"; }
+    @Override public String toString()  { return "Sound(" + sound.toString() + ")"; }
+    
 }
