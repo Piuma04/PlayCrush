@@ -40,7 +40,7 @@ public class Resources {
     public static String getScoresImage() { return getImagesFolderPath() + "Scores.png"; }
     public static String getScoresHoverImage() { return getImagesFolderPath() + "ScoresHover.png"; }
     
-    public static String getMenuIconPath()  { return getImagesFolderPath() + "MainMenu.png"; }
+    public static String getMenuImage()  { return getImagesFolderPath() + "MainMenu.png"; }
 
     // START SUBJECT METHODS.
     public static void registerObserver(Observer observer) { observers.add(observer); }
