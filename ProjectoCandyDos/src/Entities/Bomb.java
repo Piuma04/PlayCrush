@@ -52,7 +52,6 @@ public class Bomb extends Entity implements PausableObserver {
     }
 
     public void destroy() {
-        myTimer.setText("F");
         stopped = true;
         game.removePausableObserver(this);
         playGif(explosionGif);
