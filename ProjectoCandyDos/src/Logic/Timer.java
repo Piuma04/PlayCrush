@@ -35,6 +35,7 @@ public class Timer implements PausableObserver{
                     minutes--;
                     seconds = 59;
                 }
+                finished = seconds <= 0 && minutes <= 0; 
                 myGui.setTime(String.format("%02d", minutes) + ":" + String.format("%02d", seconds));
             }
             if (!stopped && canFinish && finished)
