@@ -27,4 +27,6 @@ public class Straight extends BaseCombination {
         }
         return combinations;
     }
+
+    public String toString() { return "Straight"; }
 }

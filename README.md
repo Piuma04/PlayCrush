@@ -32,10 +32,17 @@ java Main
 ```
 
 ## Gameplay
-Launch the game to enter the main menu.
-Start by selecting Level 1. Win the level to unlock the next one.
-Progress through all 5 distinct levels, overcoming challenges and enjoying the gameplay.
-If you prefer the old Candy Crush theme, switch it in the top right corner of the menu.
+Launch the game to access the main menu. Begin by selecting Level 1 and aim to conquer it to unlock the subsequent levels. Progress through a series of five distinct levels, surmounting challenges, and savoring the gameplay.
+
+If you have a preference for the classic Candy Crush theme, you can switch to it in the top right corner of the menu. Throughout the game, you may encounter various level types:
+
+Straight: Matches occur only in a vertical and horizontal axis, following conventional patterns.
+
+Straight + L: Matches extend to vertical, horizontal, and L-shaped formations.
+
+Straight + T: Matches include vertical, horizontal, and T-shaped forms.
+
+Classic: Matches incorporate vertical, horizontal, T, and L shapes.
 
 ## Controls
 
@@ -51,6 +58,7 @@ If you prefer the old Candy Crush theme, switch it in the top right corner of th
 - Use (W, A, S, D) to switch what's inside the blocks to make a MATCH 3 or more!
 - Press P or ESCAPE to open the menu (don't worry about time; it will get paused).
 - Press O to LOSE the CURRENT LEVEL.
+- Press I to get a HINT.
 
 ## Scoring
 Your objective is to complete each level goals.

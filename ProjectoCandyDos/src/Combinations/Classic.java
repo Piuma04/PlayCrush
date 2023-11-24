@@ -25,4 +25,6 @@ public class Classic extends BaseCombination {
         }
         return combinations;
     }
+
+    public String toString() { return "Classic"; }
 }
