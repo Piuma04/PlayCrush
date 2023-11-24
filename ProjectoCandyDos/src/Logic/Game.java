@@ -96,7 +96,6 @@ public class Game implements GameOverOnly {
     }
 
     private void _finalWin() {
-        setPaused(true);
         myGui.playWinSound();
         myGui.showMessage("Triumph is yours!", "Exit");
         score.save(myGui.requestPlayerName());
@@ -104,13 +103,11 @@ public class Game implements GameOverOnly {
     }
 
     private void _win() {
-        setPaused(true);
         myGui.playWinSound();
         myGui.showMessage("Next Level", "Continue");
         int newLevel = myLevel.getCurrentLevel()+1;
         loadLevel(newLevel);
         myGui.notifyNextLevel(newLevel);
-        setPaused(false);
     }
 
     synchronized public void lost() {
@@ -127,8 +124,6 @@ public class Game implements GameOverOnly {
     }
 
     private void _lost() {
-        setPaused(true);
-
         lives--;
         myGui.updateLives(lives);
         myGui.stopBackgroundMusic();
@@ -139,7 +134,6 @@ public class Game implements GameOverOnly {
 
         setScore(lastLevelScore);
         loadLevel(myLevel.getCurrentLevel());
-        setPaused(false);
     }
 
     @Override
@@ -154,7 +148,6 @@ public class Game implements GameOverOnly {
     }
 
     public void _finalLost() {
-        setPaused(true);
         myGui.stopBackgroundMusic();
         myGui.playGameOverSound();
         myGui.showMessage("GAME OVER", "Exit");
@@ -169,6 +162,11 @@ public class Game implements GameOverOnly {
         for (PausableObserver e : pausableObservers)
             e.setPaused(isPaused);
     }
+    public void finishPausableObservers() {
+        myTimer.finish();
+        for (PausableObserver e : pausableObservers)
+            e.finish();
+    }
     private void resetPausableObservers() {
         for (PausableObserver e : pausableObservers)
             e.setPaused(true);
@@ -177,7 +175,7 @@ public class Game implements GameOverOnly {
     @Override
     public void playBombSound() { myGui.playBombSound(); }
 
-    public void startAnimation() { animationNextLevel = true; }
+    public void startAnimation() { finishPausableObservers(); animationNextLevel = true; }
     public void endAnimation() { animationNextLevel = false; }
     public boolean isAnimating() { return animationNextLevel; }
 

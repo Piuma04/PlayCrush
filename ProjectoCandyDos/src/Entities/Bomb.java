@@ -7,6 +7,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 import javax.swing.JLabel;
+import javax.swing.SwingUtilities;
 
 import Interfaces.Equivalent;
 import Interfaces.GameOverOnly;
@@ -22,6 +23,8 @@ public class Bomb extends Entity implements PausableObserver {
     protected Thread myThread;
     protected int seconds;
     volatile protected boolean stopped;
+    volatile protected boolean canFinish;
+    volatile protected boolean finished;
     protected JLabel myTimer;
 
     public Bomb(int rowPosition, int columnPosition, GameOverOnly game, int sec) {
@@ -29,6 +32,8 @@ public class Bomb extends Entity implements PausableObserver {
         this.game = game;
         seconds = sec;
         stopped = false;
+        canFinish = true;
+        finished = false;
         myTimer = new JLabel();
         final String EXPLODE = "explosion.gif";
 
@@ -37,22 +42,25 @@ public class Bomb extends Entity implements PausableObserver {
                 myTimer.setText(String.valueOf(seconds));
                 try { Thread.sleep(1000); }
                 catch (InterruptedException e) { System.out.println(e.getMessage()); }
-                if (!stopped)
-                    seconds--;
+                if (!stopped) {
+                    finished = seconds-- <= 0;
+                }
             }
-            if (!stopped) {
-                myTimer.setText("");
-                gEntity.setSkipQueue(true);
-                playGif(EXPLODE);
-                game.playBombSound();
-                game.finalLost();
+            if (!stopped && canFinish && finished) {
+                SwingUtilities.invokeLater(() -> {
+                    myTimer.setText("");
+                    gEntity.setSkipQueue(true);
+                    playGif(EXPLODE);
+                    game.playBombSound();
+                    game.finalLost();
+                });
             }
         };
         myThread = new Thread(myTask);
     }
 
     public void destroy() {
-        stopped = true;
+        canFinish = false;
         game.removePausableObserver(this);
         playGif(explosionGif);
         setImage(null);
@@ -79,7 +87,8 @@ public class Bomb extends Entity implements PausableObserver {
             myThread.start();
         }
     }
-
+    @Override
+    public void finish() { canFinish = false; }
 
     @Override
     public List<Block> getDestroyables(Board b) {
@@ -89,4 +98,5 @@ public class Bomb extends Entity implements PausableObserver {
     }
 
     public String toString() { return super.setStringColor("Q"); }
+
 }

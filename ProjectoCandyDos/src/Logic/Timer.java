@@ -11,6 +11,8 @@ public class Timer implements PausableObserver{
     private Game myGame;
     private long seconds, minutes;
     volatile private boolean stopped;
+    volatile private boolean canFinish;
+    volatile private boolean finished;
     private Runnable myTask;
     private Thread myThread;
 
@@ -21,6 +23,8 @@ public class Timer implements PausableObserver{
         seconds = 0;
         minutes = 0;
         stopped = true;
+        canFinish = true;
+        finished = false;
         
         myTask = () -> {
             myGui.setTime(String.format("%02d", minutes) + ":" + String.format("%02d", seconds));
@@ -33,7 +37,7 @@ public class Timer implements PausableObserver{
                 }
                 myGui.setTime(String.format("%02d", minutes) + ":" + String.format("%02d", seconds));
             }
-            if (!stopped)
+            if (!stopped && canFinish && finished)
                 SwingUtilities.invokeLater(() -> { myGame.timerEnded(); });
         };
 
@@ -43,6 +47,7 @@ public class Timer implements PausableObserver{
     public void startTimer(long time) {
         minutes = time / 60;
         seconds = time % 60;
+        canFinish = true;
         setPaused(false);
     }
 
@@ -54,7 +59,10 @@ public class Timer implements PausableObserver{
             myThread.start();
         }
     }
+    @Override
+    public void finish() { canFinish = false; }
 
     @Override
     public String toString() { return "Paused: " + stopped + " "+ minutes + ":" + seconds;  }
+
 }
