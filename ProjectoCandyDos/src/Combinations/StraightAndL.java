@@ -127,4 +127,6 @@ public class StraightAndL extends BaseCombination {
         }
         return entity;
     }
+
+    public String toString() { return "Straight + L"; }
 }

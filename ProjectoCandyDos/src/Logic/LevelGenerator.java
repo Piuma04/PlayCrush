@@ -67,8 +67,9 @@ public class LevelGenerator {
             int aux;
             Equivalent equiAux;
             combinationType = lines.get(currentLine++).charAt(0);
-            board.setCombinationLogic(createCombinationLogic(combinationType, board));
-            gui.setLevelType("LEVEL TYPE: " + String.valueOf(combinationType));
+            CombinationLogic combinationLogic = createCombinationLogic(combinationType, board);
+            board.setCombinationLogic(combinationLogic);
+            gui.setLevelType("LEVEL TYPE: " + combinationLogic.toString());
             candys = lines.get(currentLine++).split(",");
             obj = lines.get(currentLine++).split(",");
             List<Goal> goalListAux = new LinkedList<Goal>();

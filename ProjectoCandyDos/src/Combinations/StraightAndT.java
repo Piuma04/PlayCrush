@@ -158,4 +158,6 @@ public class StraightAndT extends BaseCombination {
     private boolean isSmaller(final int smallerThan, final int x1, final int x2, final int x3) {
         return (smallerThan < x1) && (smallerThan < x2) && (smallerThan < x3);
     }
+
+    public String toString() { return "Straight + T"; }
 }

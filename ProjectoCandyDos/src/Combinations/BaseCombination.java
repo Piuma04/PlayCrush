@@ -241,4 +241,6 @@ public abstract class BaseCombination implements CombinationLogic {
                 candy = pe;
         return candy;
     }
+
+    public String toString() { return "Base"; }
 }
